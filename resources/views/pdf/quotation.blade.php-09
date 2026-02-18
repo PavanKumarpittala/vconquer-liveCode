@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Quotation</title>
+    <style>
+        .item-container {
+            page-break-inside: avoid;
+        }
+
+        .card {
+            padding: 2px;
+        }
+
+        .quotation {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        header h2 {
+            color: rgb(255, 123, 0);
+            margin-top: 0px;
+        }
+
+
+
+        /* @page {
+            size: A4;
+            margin: 50px 25px;
+        } */
+        @page {
+            margin: 5mm 8mm 15mm 8mm;
+        }
+
+
+        body {
+            font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+            margin-bottom: 150px;
+
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            text-align: center;
+            padding: 5px;
+            / line-height: -20px; /
+            border-top: 1px solid #ccc;
+            margin-bottom: 10px;
+        }
+
+        footer .pagenum:before {
+            content: counter(page);
+        }
+
+        footer {
+
+            position: fixed;
+
+            margin-bottom: -70px;
+
+            left: 0px;
+
+            right: 0px;
+
+            font-size: 20px !important;
+
+            background-color: #000;
+
+            color: white;
+
+            text-align: center;
+
+        }
+
+        .footer table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .footer td {
+            font-size: 12px;
+            padding: 5px;
+        }
+
+        .table-borderless {
+            border: none;
+        }
+
+        .table-borderless tr,
+        .table-borderless td {
+            border: none !important;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 7px 0;
+        }
+
+        th,
+        td {
+            border: 1px solid #0e0e0e;
+            padding: 6px;
+            text-align: left;
+            font-size: small;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+
+
+        .watermarkbg {
+            position: absolute;
+            top: 35%;
+            left: 20%;
+            z-index: -3;
+            opacity: 0.1;
+            width: 60%;
+        }
+
+
+
+        .footer-row img {
+            max-height: 60px;
+        }
+
+
+
+        .footer-row {
+
+            padding: 30px;
+        }
+
+
+
+        .total {
+            width: 50px;
+            padding-left: 6px;
+        }
+
+
+        @media screen and (max-width: 768px) {
+            .flex-container {
+                flex-direction: column;
+            }
+
+            header {
+                flex-direction: column;
+                align-items: flex-end;
+            }
+
+            .watermarkbg {
+                width: 80%;
+                left: 10%;
+            }
+
+
+        }
+    </style>
+</head>
+
+<div class="footer item-container">
+    <table class="table table-borderless">
+        <tr>
+            <td class="col-2 highlight-p text-start">
+                <img src="{{ asset('images/1995-logo.png') }}" alt="Logo" width="60px;">
+            </td>
+            <td class="col-4 highlight-p text-center" style="font-size: 12px; ">
+                <div style="background-color:#e6e6e6;padding:10px; margin-top:5px;"><span
+                        style="color: rgb(255, 123, 0);">Our
+                        Presence:</span> Hyderabad | Chennai | Bengaluru |
+                    Mumbai
+                    | Gurgaon | Vizag | Vijayawada</div>
+                <div style="margin-top:5px;">
+                    <span style="width: 25%; text-align: left; font-size: 11px; margin-left:0px;">
+                        Your IT Sustainability Partner
+                    </span>
+                    <span style="width: 40%; text-align: center; font-size: 11px; margin-left:15px;">
+                        ** This is a Software Generated Quotation
+                    </span>
+                    <span style="width: 20%; text-align: right; font-size: 11px;margin-left:30px;">
+                        <a href="https://www.vconquer.com" target="_blank" style="text-decoration: none; color: green;">
+                            https://www.vconquer.com
+                        </a>
+                    </span>
+                </div>
+
+            </td>
+            <td class="col-4 highlight-p text-end">
+                <img src="{{ asset('images/scan-qr.png') }}" alt="QR Code" width="80px;" style="margin-bottom: 15px;">
+            </td>
+        </tr>
+    </table>
+
+
+    {{-- <table class="table table-borderless" style="width: 100%;">
+        <tr>
+            <td style="width: 25%; text-align: left; font-size: 12px;">
+                Your IT Sustainability Partner
+            </td>
+            <td style="width: 40%; text-align: center; font-size: 12px;">
+                ** This is a Software Generated Quotation
+            </td>
+            <td style="width: 20%; text-align: right; font-size: 12px;">
+                <a href="https://www.vconquer.com" target="_blank" style="text-decoration: none; color: green;">
+                    www.vconquer.com
+                </a>
+            </td>
+            <td style="width: 15%; text-align: right; font-size: 12px;">
+                <script type="text/php">
+                    if ( isset($pdf) ) {
+                        $font = Font_Metrics::get_font("helvetica", "bold");
+                        $pdf->page_text(72, 18, "Header: {PAGE_NUM} of {PAGE_COUNT}", $font, 6, array(0,0,0));
+                    }
+                </script>
+            </td>
+        </tr>
+    </table> --}}
+
+</div>
+
+<body>
+    <div class="card">
+        <header>
+            <table class="table table-borderless">
+                <tr>
+                    <td class="col-4 text-start">
+                        <h2>Conquer Technologies</h2>
+                        <div style="max-width: 500px; font-size:14px;margin-top:">
+                            {{  $quotation->address }}
+                        </div><br>
+                        <div style="max-width: 500px; font-size:14px;">
+                            {{ $quotation->gst_reg_no }}
+                        </div>
+                    </td>
+                    <td class="col-4 text-center"></td>
+                    <td class="col-4 text-end" style="text-align: right;">
+                        <img height="100" src="{{ url('images/logo-mini.webp') }}" alt="Vconquer Logo">
+
+                    </td>
+                </tr>
+            </table>
+        </header>
+        <div class="watermarkbg">
+            <img width="100%" src="{{ url('images/pdf-watermark.jpeg') }}" alt="Watermark Logo">
+        </div>
+        <div class="item-container">
+            <table style="width: 400px; height: 60px;margin-top:10px">
+                <tr>
+                    <td style="font-size:12px;">Quote No:</td>
+                    <td style="font-size:12px;">ORSC-9820-NEWVERSION</td>
+                    <td style="font-size:12px;"></td>
+                    <td style="font-size:12px;"></td>
+                </tr>
+                <tr>
+                    <td style="font-size:12px;">Date:</td>
+                    <td style="font-size:12px;">{{ \Carbon\Carbon::parse($quotation->created_at)->format('d/M/Y') }}</td>
+                    <td style="font-size:12px;">Ref:</td>
+                    <td style="font-size:12px;">{{ $quotation->quotation_no_prefix }}</td>
+                </tr>
+            </table>
+
+            <table>
+                <tr>
+                    <th style="font-size:12px;">To:</th>
+                </tr>
+                <tr>
+                    <td>
+                        <div style="font-size:12px;">{{ strtoupper($quotation->customer_commonname) }}</div><br />
+                        <div style="font-size:12px;">{{ $quotation->street }} {{ $quotation->city }} {{ $quotation->country }}</div><br />
+                        <div style="font-size:12px;">{{ $quotation->zip_code }}.</div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div style="min-height: 0px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="font-size:12px;">S.No</th>
+                        <th style="font-size:12px;">Item Description</th>
+                        <th style="font-size:12px;">HSN Code</th>
+                        <th style="font-size:12px;">Item No</th>
+                        <th style="font-size:12px;">Quantity</th>
+                        <th style="font-size:12px;">Price After Disc in INR</th>
+                        <th style="font-size:12px;">Total Price in INR</th>
+                    </tr>
+                </thead>
+                <tbody class="item-container" style="margin-bottom: 20px;">
+                    @php
+                        $total = 0;
+                        $totalQty = 0;
+                        $totalTax = 0;
+                        $totalPriceAferDisc = 0;
+                    @endphp
+                    @foreach ($quotation_items as $item)
+                        @php
+                            $total += $item->subtotal;
+                            $totalQty += $item->quantity;
+                            $totalTax += $item->gst_value;
+                            $totalPriceAferDisc += $item->price_total_af_disc;
+                        @endphp
+                        <tr>
+                            <td style="font-size:12px;">{{ $loop->index + 1 }}</td>
+                            <td style="font-size:12px;">{{ $item->item_desc }}</td>
+                            {{-- <td style="font-size:12px;"></td> --}}
+                            <td style="font-size:12px;">{{ $item->hsn_code }}</td>
+                            <td style="font-size:12px;">{{ $item->item_no }}</td>
+                            <td style="font-size:12px;">{{ $item->quantity }}</td>
+                            <td style="font-size:12px;">{{ number_format($item->price_af_disc, 2, '.', '') }}</td>
+                            <td style="font-size:12px;">{{ number_format($item->price_total_af_disc, 2, '.', '') }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <div class="flex-container item-container" style="display: flex; flex-direction: row; align-items: center;">
+            <div style="width: 49%; margin-right: auto;">
+
+                <table style="width: 100%; border-collapse: collapse; table-layout: fixed;">
+                    <thead>
+                        <tr>
+                            <th style="height: 20px;font-size:12px;">Terms & Conditions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding: 10px; vertical-align: top;height: 155px;">
+                                <strong
+                                    style="display: inline-block; width: 250px;margin-bottom:7px; font-size: 12px; font-weight: 400;">Delivery:  {{ $quotation->delivery_term }}</strong>
+                                <br>
+                                <strong
+                                    style="display: inline-block; width: 250px;margin-bottom:7px; font-size: 12px; font-weight: 400;">Quote
+                                    Validity:  {{ $quotation->validity }}</strong> <br>
+                                <strong
+                                    style="display: inline-block; width: 250px;margin-bottom:7px; font-size: 12px; font-weight: 400;">Payment:  {{ $quotation->payment_term }}</strong>
+                                <br>
+                                <strong
+                                    style="display: inline-block; width: 250px;margin-bottom:7px; font-size: 12px; font-weight: 400;">Warranty:  {{ $quotation->warranty }}</strong>
+                                <br>
+                                <strong
+                                    style="display: inline-block; width: 250px;margin-bottom:7px; font-size: 12px; font-weight: 400;">Taxes:  {{ $quotation->tax }}</strong>
+                                <br>
+                                <strong
+                                    style="display: inline-block; width: 250px;margin-bottom:7px; font-size: 12px; font-weight: 400;">Freight:  {{ $quotation->freight }}</strong>
+                                <br>
+                                <strong
+                                    style="display: inline-block; width: 250px;margin-bottom:7px; font-size: 12px; font-weight: 400;">Other:
+                                    {{ $quotation->other_term_condition }}</strong>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <div style="width: 49%; margin-left: auto;margin-top:-300px">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="font-size:12px;">SubTotal (INR)</td>
+                        <td style="width: 50px;font-size:12px;"></td>
+                        <td style="font-size:12px;text-align:right">{{ number_format($sub_total, 2, '.', '') }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-size:12px;">Taxes</td>
+                        <td style="width: 50px;font-size:12px;text-align:center">18%</td>
+                        <td style="font-size:12px;text-align:right">{{ number_format($gst_total, 2, '.', '') }}</td>
+                    </tr>
+
+                    <tr>
+                        <td style="font-size:12px;">Grand Total (INR)</td>
+                        <td style="width: 50px;font-size:12px"></td>
+                        <td style="font-size:12px;text-align:right">{{ number_format($grand_total, 2, '.', '') }}</td>
+                    </tr>
+                </table>
+
+
+
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <th style="font-size:12px;">Quote Prepared By:</th>
+                        <th style="font-size:12px;"></th>
+                    </tr>
+                    <tr>
+                        <td style="font-size:12px;">Name:</td>
+                        <td style="font-size:12px; text-align:right;">{{ $userName }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-size:12px;">Email:</td>
+                        <td style="font-size:12px; text-align:right;">{{ $useremail }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-size:12px;">Phone:</td>
+                        <td style="font-size:12px; text-align:left;">{{ $userphone }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

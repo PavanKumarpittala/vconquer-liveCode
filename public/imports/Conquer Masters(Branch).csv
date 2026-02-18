@@ -1,0 +1,13 @@
+Branch ID,Branch Name,Web Branch Code,,,Warehouse Code,Warehouse Name
+1,Ameerpet,AMP,,,AMP,Ameerpet Warehouse
+3,JubileeHills,JBH,,,BLR,Banglore Warehouse
+4,Vishakhapatnam,VZG,,,BVM,Bheemvaram Warehouse
+5,Benguluru,BLR,,,BZA,Vijayawada Warehouse
+7,Vijayawada,BZA,,,CHN,Chennai Warehouse
+8,Chennai,CHN,,,GGN,Gurgaon Warehouse
+9,Gurgaon,GGN,,,GTR,Guntur Warehouse
+11,Mumbai,MUM,,,JBH,JubileeHills Warehouse
+,,,,,KKD,Kakinada Warehouse
+,,,,,MUM,Mumbai General Warehouse
+,,,,,NLR,Nellore Warehouse
+,,,,,VZG,Visakhapatnam Warehouse

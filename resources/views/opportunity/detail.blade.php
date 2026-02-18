@@ -1,0 +1,704 @@
+@extends('layouts.app')
+@section('content')
+        {{ csrf_field() }}
+
+        <div class="content-wrapper" id="quotation-page">
+            <div class="card">
+                <div class="card-body">
+                    <h4 class="card-title">Oportunity Details<p></h4>
+
+                            <div class="modal-body">
+    <form id="update_proposals" action="javascript:void(0)" method="POST" class="form-inline">
+        {{ csrf_field() }}
+        <input type="hidden" name="id" id="id" value="{{ $quotation->id }}">
+        <div class="row d-flex justify-content-end align-items-center">
+            <div class="col-md-3">
+                <div class="form-group">
+                    {{-- <label for="update_proposal_status">Status</label> --}}
+                    <select name="update_proposal_status" id="update_proposal_status" class="form-control">
+                        <option value="" selected style="color: #808080;">Select Status</option>
+                        <option value="1" {{ $quotation->qstatus == 'Prospect' ? 'selected' : '' }} style="color: #007bff;">Prospect</option>
+                        <option value="2" {{ $quotation->qstatus == 'Itentify Account Needs' ? 'selected' : '' }} style="color: #17a2b8;">Identify Account Needs</option>
+                        <option value="10" {{ $quotation->qstatus == 'Proposal' ? 'selected' : '' }} style="color: #ffc107;">Proposal</option>
+                        <option value="11" {{ $quotation->qstatus == 'Proposal / Quote' ? 'selected' : '' }} style="color: #ff9900;">Proposal/Quote</option>
+                        <option value="12" {{ $quotation->qstatus == 'Negotiate' ? 'selected' : '' }} style="color: #8bc34a;">Negotiate</option>
+                        <option value="13" {{ $quotation->qstatus == 'Negotiate to Close' ? 'selected' : '' }} style="color: #4caf50;">Negotiate to close</option>
+                        <option value="14" {{ $quotation->qstatus == 'Closed Won' ? 'selected' : '' }} style="color: #2ecc71;">Closed Won</option>
+                        <option value="15" {{ $quotation->qstatus == 'Closed Lost' ? 'selected' : '' }} style="color: #e74a3b;">Closed Lost</option>
+                        <option value="16" {{ $quotation->qstatus == 'Closed Abandoned' ? 'selected' : '' }} style="color: #6c757d;">Closed Abandoned</option>
+                        <option value="17" {{ $quotation->qstatus == 'Qualification' ? 'selected' : '' }} style="color: #6c757d;">Qualification</option>
+                        <option value="18" {{ $quotation->qstatus == 'Solutioning' ? 'selected' : '' }} style="color: #6c757d;">Solutioning</option>
+                        <option value="19" {{ $quotation->qstatus == 'Demo/POC' ? 'selected' : '' }} style="color: #6c757d;">Demo/POC</option>
+                        <option value="20" {{ $quotation->qstatus == 'Commit' ? 'selected' : '' }} style="color: #6c757d;">Commit</option>
+                        <option value="21" {{ $quotation->qstatus == 'Closed Drop' ? 'selected' : '' }} style="color: #6c757d;">Closed Drop</option>
+                        <option value="22" {{ $quotation->qstatus == 'Closed Hold' ? 'selected' : '' }} style="color: #6c757d;">Closed Hold</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label for="expected_closing_date">Expected Closing Date</label>
+                    <input required class="form-control" value="{{ $quotation->expected_closing_date ? date('Y-m-d', strtotime($quotation->expected_closing_date)) : date('Y-m-d') }}" name="expected_closing_date" type="date" id="expected_closing_date">
+                </div>
+            </div>
+        </div>
+        </div>
+    </form>
+</div>
+
+                                                        
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label class="bold">{{ $quotation->customer_commonname}}</label>
+                                        <p>
+                                            BillTo: <br />
+                                            {{ $quotation->street}} <br />
+                                            {{ $quotation->city}} <br />
+                                            {{ $quotation->state}} -
+                                            {{ $quotation->zip_code}},   {{ $quotation->country}}.
+                                        </p>
+                                    </div>
+                                    {{-- <div class="form-group">
+                                        <label  class="bold">Sales Employee Name:</label>
+                                        <label>{{ $quotation->sales_emp_name}}</label>
+                                    </div> --}}
+                                </div>
+
+                                <div class="col-md-3">
+                                    <p> <br />
+                                        ShipTo: <br />
+                                        {{ $quotation->ship_street}} <br />
+                                        {{ $quotation->ship_city}} <br />
+                                        {{ $quotation->ship_state}} -
+                                        {{ $quotation->ship_zip_code}},   {{ $quotation->ship_country}}.
+                                    </p>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="bold">Opportunity Date</label>
+                                        <p>
+                                            {{ \Carbon\Carbon::parse($quotation->created_at)->format('Y-m-d') }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                 <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="bold">Sales Employee Name:</label>
+                                        <p>
+                                            {{ $quotation->sales_emp_name}}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="bold">Customer Code:</label>
+                                        <label> {{ $quotation->customer_code}}</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="bold">DocNum:</label>
+                                        <label> {{ $quotation->opportunity_no_prefix}}</label>
+                                    </div>
+                                </div>
+
+
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label  class="bold">Opportunity Name:</label>
+                                        <label>{{ $quotation->opportunity_name }}</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="bold">Opportunity Type:</label>
+                                        <label>{{ $quotation->opportunity_type }}</label>
+                                    </div>
+                                </div>
+
+
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="bold">Opportunity Sub-Type:</label>
+                                        <label>{{ $quotation->opportunity_subtype }}</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="bold">Renewal Opportunity:</label>
+                                        <label>{{ $quotation->opportunity_renewal }}</label>
+                                    </div>
+                                </div>
+                                {{-- <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label class="bold">Other Terms & Conditions:</label>
+                                        <label>{{ $quotation->other_term_condition }}</label>
+                                    </div>
+                                </div> --}}
+
+                            </div>
+
+                        </div> <!-- MainContent Col-12 -->
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="card items-card">
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="table-responsive">
+                            <table id="branch_table" class="table no-footer small-padding small-heading quotation-form-table quotation-detail-table">
+                                <thead>
+                                    <tr class="table-primary">
+                                        <th width="15%" class="text-start">Item No</th>
+                                        <th width="20%" class="text-start">Description</th>
+                                        <th width="5%" class="text-center">Quantity</th>
+                                        <th width="5%" class="text-center">UOM</th>
+                                        <th width="5%" class="text-center">Unit Price</th>
+                                        <th width="5%" class="text-center">Discount</th>
+                                        <th width="5%" class="text-center">Disc(%)</th>
+                                        <th width="5%" class="text-center">Price Aft Disc.</th>
+                                        <th width="10%" class="text-center">Total Aft Disc.</th>
+                                        <th width="5%" class="text-center">&nbsp;&nbsp;Tax %&nbsp;&nbsp;</th>
+                                        <th width="10%" class="text-center">Tax Value</th>
+                                        <th width="10%" class="text-center">Total</th>
+                                    </tr>
+                                </thead>
+                                @php
+                                            $total = 0;
+                                    $totalQty = 0;
+                                    $totalTax = 0;
+                                    $totalPriceAferDisc = 0;
+                                @endphp
+                                <tbody class="items-row">
+                                    @foreach ($quotation_items as  $item)
+                                    @php
+                                        $total += $item->subtotal;
+                                        $totalQty += $item->quantity;
+                                        $totalTax += $item->gst_value;
+                                        $totalPriceAferDisc += $item->price_total_af_disc;
+                                    @endphp
+                                        <tr class="items">
+                                            <td class="bold item_code">
+                                                {{ $item->item_no }}
+                                            </td>
+                                            <td class="bold item_desc">
+                                                {{ $item->item_desc }}
+                                            </td>
+                                            <td>
+                                                {{ $item->quantity }}
+                                            </td>
+                                            <td>
+                                                {{ $item->uom_code }}
+                                            </td>
+                                            <td class="rate" id="rate">
+                                                {{  number_format($item->price,2, '.', ''); }}
+                                            </td>
+                                            <td>
+                                                <div class="row_discunt_val">
+                                                    {{  number_format($item->disc_value,2, '.', ''); }}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="dis_percentage_val">
+                                                    {{ $item->disc_percent }}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="price_af_discount">
+                                                    {{  number_format($item->price_af_disc,2, '.', ''); }}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="total_af_dis">
+                                                    {{  number_format($item->price_total_af_disc,2, '.', ''); }}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="item_tax_pecent">
+                                                    {{ $item->gst_rate }}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="item_tax_value">
+                                                    {{  number_format($item->gst_value,2, '.', ''); }}
+                                                </div>
+                                            </td>
+                                            <td class="amount totpricetd text-end">
+                                                   {{  number_format($item->subtotal,2, '.', ''); }}
+                                            </td>
+                                        </tr>
+                                    @endforeach
+
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-light totaltr">
+                                        <td colspan="2"><strong>Total </strong></td>
+                                        <td>
+                                            <p id="total_qty" class="form-control">{{  $totalQty }}</p>
+                                        </td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td>
+                                           <p id="total_af_disc" class="form-control">{{  number_format($totalPriceAferDisc,2, '.', ''); }}</p>
+                                        </td>
+                                        <td></td>
+                                        <td>
+                                            <p id="total_tax" class="form-control"> {{  number_format($totalTax,2, '.', ''); }}</p>
+                                        </td>
+                                        <td>
+                                            <p id="grand_total" style="text-align: right" class="form-control">{{  number_format($total,2, '.', ''); }}</p>
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+
+@endsection
+
+
+
+
+@push('scripts')
+    <script>
+        $(document).ready(function() {
+            // Handle radio button change
+
+            $("#new_quotation_form").validate({
+                errorClass: "state-error",
+                validClass: "state-success",
+                errorElement: "em",
+                ignore: [],
+
+                /* @validation rules
+                ------------------------------------------ */
+                rules: {
+
+                },
+                /* @validation error messages
+                ---------------------------------------------- */
+
+                messages: {
+
+                },
+                submitHandler: function(form) {
+
+                    if ($('select[name="row_item_no[]"]').filter(function() { return this.value !== ""; }).length === 0) {
+                        Swal.fire({
+                            type: 'warning',
+                            title: 'At least one item is required.',
+                            showConfirmButton: true,
+                        });
+                        return false;
+                    }
+
+
+                    if (!confirm('Are you sure to Submit?'))
+                        return false;
+
+
+                    $('#processingTextSubmit').show();
+                    $.ajax({
+                        url: public_path + '/store-quotation',
+                        method: 'post',
+                        data: new FormData($("#new_quotation_form")[0]),
+                        dataType: 'json',
+                        async: false,
+                        cache: false,
+                        processData: false,
+                        contentType: false,
+                        success: function(result) {
+                            $('#processingTextSubmit').hide();
+                            if (result.success == 1) {
+
+                                Swal.fire({
+                                    type: 'success',
+                                    title: result.message,
+                                    showConfirmButton: true,
+                                    // timer: 1500
+                                });
+                                location.reload();
+
+                            } else {
+                                Swal.fire({
+                                    type: 'warning',
+                                    title: result.message,
+                                    showConfirmButton: true,
+                                    // timer: 1500
+                                });
+                                // swal("Error", result.message, "warning");
+                            }
+                        },
+                        error: function(error) {
+                            if (error) {
+                                var error_status = error.responseText;
+                                alert(error_status.message);
+                            }
+                            $('#processingTextSubmit').hide();
+                        }
+                    });
+
+                }
+            });
+
+
+        });
+
+        $(document).ready(function() {
+    function initializeSelect2(element, type) {
+        let url = '';
+
+        // Determine the API URL based on the type of field
+        if (type === 'item_no') {
+            url = public_path + "/item-search/item_no";
+        } else if (type === 'item_desc') {
+            url = public_path + "/item-search/item_desc";
+        }
+
+        element.select2({
+            ajax: {
+                url: url,  // Use the determined URL
+                dataType: 'json',
+                data: function(params) {
+                    var query = {
+                        search: params.term,
+                        type: 'user_search'
+                    };
+                    return query;
+                },
+                processResults: function(data) {
+                    return {
+                        results: data
+                    };
+                },
+                cache: true
+            },
+            placeholder: 'Search for an Item...',
+            allowClear: true,
+            minimumInputLength: 3
+        })
+        .on('select2:select', function(e) {
+            let selectedData = e.params.data;
+            let currentRow = element.closest('tr');
+
+            // Call API to fetch details based on the selected item_no or item_desc
+            $.ajax({
+                url: public_path + "/get-item/" + selectedData.id,
+                dataType: 'json',
+                success: function(data) {
+                    // Fill in the corresponding fields in the same row
+                    currentRow.find('input[name="row_item_id[]"]').val(data.id);
+                    currentRow.find('input[name="row_item_price[]"]').val(data.price);
+                    currentRow.find('input[name="row_item_uom_code[]"]').val(data.uom_code);
+                    currentRow.find('input[name="row_item_gst_rate[]"]').val(data.gst_rate);
+
+                    if (type === 'item_no') {
+                        // Manually add the description option
+                        let newOption = new Option(data.item_desc, data.id, true, true);
+                        currentRow.find('.select2-desc').append(newOption).trigger('change');
+                    } else if (type === 'item_desc') {
+                        // Manually add the item number option
+                        let newOption = new Option(data.item_no, data.id, true, true);
+                        currentRow.find('.select2-item').append(newOption).trigger('change');
+                    }
+
+                    calculate_total(0, currentRow);
+                }
+            });
+
+            // Add a new row only if the last Select2 elements are not empty
+            if ($('.items-row .items:last .select2-item').val() !== '' ||
+                $('.items-row .items:last .select2-desc').val() !== '') {
+                addNewRow();
+            }
+        });
+
+
+    }
+
+    function addNewRow() {
+        let newRow = `
+           <tr class="items">
+             <input type="hidden" name="row_item_id[]">
+                                        <td class="bold item_code">
+                                            <select class="form-control row_item_no select2-item" name="row_item_no[]" data-live-search="true">
+                                                <option selected value="">Select Item</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <select class="form-control row_item_desc select2-desc" name="row_item_desc[]" data-live-search="true">
+                                                <option selected value="">Select Description</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <input type="text" min="1" onblur="calculate_total();" onchange="calculate_total();" data-quantity="" name="row_item_qty[]" value="1" class="form-control">
+
+                                        </td>
+                                        <td>
+                                            <input type="text" name="row_item_uom_code[]" readonly class="form-control input-transparent">
+                                        </td>
+                                        <td class="rate" id="rate">
+                                            <input type="text" onblur="calculate_total();" name="row_item_price[]" value="" readonly class="form-control">
+                                        </td>
+                                        <td>
+                                            <div class="row_discunt_val">
+                                                <input type="text" onblur="calculate_total(1);" onchange="calculate_total(1);" name="row_item_disc[]" id="row_discount" class="form-control" min="0" value="0">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="dis_percentage_val">
+                                                <input type="text" name="row_item_disc_percent[]"  min="0" onblur="calculate_total(2);" onchange="calculate_total(2);" id="dis_percentage" value="0" class="form-control text-left">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="price_af_discount">
+                                                <input type="text" onblur="calculate_total();" onchange="calculate_total();" name="row_price_af_disc[]" id="price_af_discount" readonly class="form-control" value="" style="margin-bottom: 4px;">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="total_af_dis">
+                                                <input type="text" name="row_total_af_disc[]" onblur="calculate_total();" onchange="calculate_total();" id="total_af_dis" value="" readonly class="form-control text-left">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="item_tax_pecent">
+                                                <input type="text" name="row_item_gst_rate[]" id="item_tax_percent" value="" readonly class="form-control text-left">
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="item_tax_value">
+                                                <input type="text" name="row_item_gst_rate_value[]" id="tax_value" value="" readonly class="form-control text-left">
+                                            </div>
+                                        </td>
+                                        <td class="totpricetd" align="right">
+                                         <p class="amount totprice form-control">0</p>
+                                        </td>
+
+
+                                    </tr>`;
+
+        // Append the new row
+        $('.items-row').append(newRow);
+
+        // Initialize Select2 on the new row for both item and description fields
+        initializeSelect2($('.items-row .items:last .select2-item'), 'item_no');
+        initializeSelect2($('.items-row .items:last .select2-desc'), 'item_desc');
+    }
+
+    // Initialize Select2 on the first row for both item and description fields
+    initializeSelect2($('.select2-item'), 'item_no');
+    initializeSelect2($('.select2-desc'), 'item_desc');
+
+    // Remove a row
+    $('.items-row').on('click', '.remove-row-btn', function() {
+        $(this).closest('.items').remove();
+        grandTotal();
+    });
+});
+
+$(document).on('select2:unselecting', '.select2-desc, .select2-item', function(e) {
+    var $row = $(this).closest('tr');
+    e.preventDefault();
+
+    $row.find('input[name="row_item_id[]"]').val('');
+    $row.find('input[name="row_item_qty[]"]').val('1');
+    $row.find('input[name="row_item_uom_code[]"]').val('');
+    $row.find('input[name="row_item_price[]"]').val('');
+    $row.find('input[name="row_item_disc[]"]').val('0');
+    $row.find('input[name="row_item_disc_percent[]"]').val('0');
+    $row.find('input[name="row_price_af_disc[]"]').val('');
+    $row.find('input[name="row_total_af_disc[]"]').val('');
+    $row.find('input[name="row_item_gst_rate[]"]').val('');
+    $row.find('input[name="row_item_gst_rate_value[]"]').val('');
+    $row.find('.amount').text('');
+
+    $row.find('.select2-item').val(null).trigger('change');
+    $row.find('.select2-desc').val(null).trigger('change');
+
+    grandTotal();
+});
+
+
+
+
+
+        function calculate_total(caller = 0, $row = null) {
+
+            // var $row = $(event.target).closest('tr');
+            var $row = $row || $(event.target).closest('tr');
+            var qty = parseFloat($row.find('input[name="row_item_qty[]"]').val()) || 0;
+            var price = parseFloat($row.find('input[name="row_item_price[]"]').val()) || 0;
+
+            if (price == 0)
+                return;
+
+            var discount = parseFloat($row.find('input[name="row_item_disc[]"]').val()) || 0;
+            var discountPercent = parseFloat($row.find('input[name="row_item_disc_percent[]"]').val()) || 0;
+            if (caller === 2) {
+                discount = (price * discountPercent) / 100;
+                $row.find('input[name="row_item_disc[]"]').val(discount.toFixed(2));
+            }
+
+            if (caller === 1) {
+                // if (price == 0)
+                    discountPercent = (discount / price) * 100;
+
+                $row.find('input[name="row_item_disc_percent[]"]').val(discountPercent.toFixed(2));
+            }
+
+            var priceAfterDiscount = price - discount;
+            $row.find('input[name="row_price_af_disc[]"]').val(priceAfterDiscount.toFixed(2));
+
+            var totalAfterDiscount = priceAfterDiscount * qty;
+            $row.find('input[name="row_total_af_disc[]"]').val(totalAfterDiscount.toFixed(2));
+
+            var taxPercent = parseFloat($row.find('input[name="row_item_gst_rate[]"]').val()) || 0;
+            var taxPerItem = (priceAfterDiscount * taxPercent) / 100;
+            var taxValue = (totalAfterDiscount * taxPercent) / 100;
+            $row.find('input[name="row_item_gst_rate_value[]"]').val(taxPerItem.toFixed(2));
+
+            $row.find('.amount').text((totalAfterDiscount + taxValue).toFixed(2));
+
+            grandTotal();
+        }
+
+        function grandTotal() {
+            var grandTotal = 0;
+            $('.items').each(function() {
+                var finalAmount = parseFloat($(this).find('.amount').text()) || 0;
+                grandTotal += finalAmount;
+            });
+            $('#grand_total').text(grandTotal.toFixed(2));
+
+        }
+
+
+    </script>
+
+    <script type="text/javascript">
+        $(document).ready(function() {
+
+            $("#new_subcategory").select2();
+            $("#address").select2();
+            $("#contact").select2();
+
+
+            $("#update_proposals").validate({
+                errorClass: "state-error",
+                validClass: "state-success",
+                errorElement: "em",
+                ignore: [],
+
+                /* @validation rules
+                ------------------------------------------ */
+                rules: {
+                    // update_password: {
+                    //     required: true,
+                    // },
+                },
+                /* @validation error messages
+                ---------------------------------------------- */
+
+                messages: {
+                    // update_password: {
+                    //     required: 'Please Enter Password'
+                    // }
+
+                },
+                submitHandler: function(form) {
+
+                    $.ajax({
+                        url: public_path + '/update_opportunity_status',
+                        method: 'post',
+                        data: new FormData($("#update_proposals")[0]),
+                        dataType: 'json',
+                        async: false,
+                        cache: false,
+                        processData: false,
+                        contentType: false,
+                        success: function(result) {
+                            if (result.success == 1) {
+                                Swal.fire({
+                                    type: 'success',
+                                    title: result.message,
+                                    showConfirmButton: true,
+                                    // timer: 1500
+                                });
+                                location.reload();
+                            } else {
+                                swal("Error", result.message, "warning");
+                            }
+                        },
+                        error: function(error) {
+                            if (error) {
+                                var error_status = error.responseText;
+                                alert(error_status.message);
+                            }
+                        }
+                    });
+
+                }
+            });
+
+            $('#update_proposal_status').on('change', function() {
+            if ($("#update_proposals").valid()) {
+                $("#update_proposals").submit();
+            }
+        });
+
+        $('#expected_closing_date').on('change', function() {
+            if ($("#update_proposals").valid()) {
+                $("#update_proposals").submit();
+            }
+        });
+
+
+        });
+
+
+        function appendOrderId(id) {
+    $('#id').val(id);
+
+    $.ajax({
+        url: public_path + '/get_opportunity_status/' + id,
+        method: 'get',
+        dataType: 'json',
+        cache: false,
+        success: function(result) {
+            if (result.success == 1) {
+                $('#update_proposal_status').val(result.saleorder.status_id);
+            } else {
+                swal("Error", result.message, "warning");
+            }
+        },
+        error: function(error) {
+            swal("Error", "Something went wrong, please try again.", "error");
+        }
+    });
+}
+
+
+
+    </script>
+@endpush
