@@ -243,90 +243,106 @@
         }
 
         /* ========== RECENT ORDERS ========== */
+
         .recent-orders-card {
-            border-radius: 16px;
-            border: 1px solid #f1f1f1;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
             background: #fff;
+            border-radius: 20px;
             padding: 24px;
+            border: 1px solid #ececec;
         }
 
-        .order-item {
+        .recent-order-card {
+            border: 1px solid #ededed;
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 16px 0;
-            border-bottom: 1px solid #f3f4f6;
-            transition: all 0.2s ease;
-            cursor: pointer;
+            transition: 0.3s;
+            background: #fff;
         }
 
-        .order-item:last-child {
-            border-bottom: none;
+        .recent-order-card:last-child {
+            margin-bottom: 0;
         }
 
-        .order-item:hover {
-            background-color: #fafafa;
-            margin: 0 -24px;
-            padding: 16px 24px;
+        .recent-order-card:hover {
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
+            transform: translateY(-2px);
         }
 
-        .order-info {
+        .recent-order-left {
             flex: 1;
         }
 
-        .order-id {
-            font-size: 15px;
-            font-weight: 600;
-            color: #1f2937;
-            margin-bottom: 4px;
-        }
-
-        .order-details {
-            font-size: 13px;
-            color: #9ca3af;
-        }
-
-        .order-status {
+        .recent-order-top {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .recent-order-id {
+            font-size: 14px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .recent-order-details {
+            font-size: 14px;
+            color: #4b5563;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .recent-order-date {
+            font-size: 14px;
+            color: #6b7280;
         }
 
         .status-badge {
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 12px;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 14px;
             font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            text-transform: none;
         }
 
         .status-success {
-            background-color: #dcfce7;
-            color: #16a34a;
+            background: #dcfce7;
+            color: #15803d;
         }
 
         .status-primary {
-            background-color: #dbeafe;
-            color: #2563eb;
+            background: #ede9fe;
+            color: #7c3aed;
         }
 
         .status-warning {
-            background-color: #fef3c7;
-            color: #d97706;
+            background: #fef3c7;
+            color: #b45309;
         }
 
-        .chevron-icon {
-            color: #9ca3af;
+        .status-danger {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .recent-order-arrow {
             font-size: 14px;
-            margin-left: 8px;
-            transition: all 0.2s ease;
+            color: #9ca3af;
+            transition: 0.3s;
         }
 
-        .order-item:hover .chevron-icon {
-            color: #d27d54;
+        .recent-order-card:hover .recent-order-arrow {
+            color: #111827;
             transform: translateX(4px);
+        }
+
+        .recent-order-link {
+            display: block;
         }
 
         /* ========== WARRANTY ALERTS ========== */
@@ -392,7 +408,7 @@
         }
 
         .warranty-title {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
             color: #1f2937;
             margin-bottom: 4px;
@@ -402,13 +418,13 @@
         }
 
         .warranty-serial {
-            font-size: 12px;
+            font-size: 14px;
             color: #9ca3af;
             margin-bottom: 4px;
         }
 
         .warranty-countdown {
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 600;
             color: #ea580c;
             display: flex;
@@ -418,7 +434,7 @@
 
         .warranty-countdown::before {
             content: '⏰';
-            font-size: 12px;
+            font-size: 14px;
         }
 
         /* Empty State */
@@ -429,7 +445,7 @@
         }
 
         .empty-state-icon {
-            font-size: 48px;
+            font-size: 14px;
             margin-bottom: 16px;
             opacity: 0.5;
         }
@@ -456,7 +472,7 @@
 
     {{-- ========== MAIN DASHBOARD CONTENT ========== --}}
     <div class="container-fluid content-area" style="padding-top: 32px; padding-bottom: 40px;">
-        
+
         {{-- Page Header --}}
         <div class="mb-4">
             <h1 class="fw-bold" style="font-size: 28px; color: #1f2937; margin-bottom: 8px;">Dashboard</h1>
@@ -564,54 +580,91 @@
 
         {{-- ========== TWO-COLUMN BOTTOM SECTION ========== --}}
         <div class="row g-4">
-            
+
             {{-- Left Column: Recent Orders (col-lg-7) --}}
             <div class="col-lg-7">
                 <div class="recent-orders-card soft-ui-card">
+
+                    {{-- Header --}}
                     <div class="section-header">
                         <h5 class="section-title">Recent Orders</h5>
-                        <a href="#" class="view-all-link">
-                            View All <i class="bi bi-chevron-right"></i>
+
+                        <a href="customer-orders" class="view-all-link">
+                            View All <i class="bi bi-arrow-right"></i>
                         </a>
                     </div>
 
-                    @forelse($orders ?? [] as $order)
-                        <div class="order-item">
-                            <div class="order-info">
-                                <div class="order-id">{{ $order->order_number ?? $order['order_number'] ?? 'ORD-001' }}</div>
-                                <div class="order-details">
-                                    {{ $order->item_count ?? $order['item_count'] ?? '1' }} items · 
-                                    ₹{{ number_format($order->total_amount ?? $order['total_amount'] ?? 0, 2) }} · 
-                                    {{ isset($order->order_date) ? date('Y-m-d', strtotime($order->order_date)) : ($order['order_date'] ?? now()->format('Y-m-d')) }}
+                    {{-- Orders --}}
+                    @forelse($orders as $order)
+                        @php
+
+                            if ($order->approval_status == 1) {
+                                $status = 'Delivered';
+                                $statusClass = 'status-success';
+                            } elseif ($order->sap_sync_status == 1) {
+                                $status = 'Invoiced';
+                                $statusClass = 'status-primary';
+                            } elseif ($order->approval_status == 0) {
+                                $status = 'Pending Approval';
+                                $statusClass = 'status-warning';
+                            } else {
+                                $status = 'Rejected';
+                                $statusClass = 'status-danger';
+                            }
+
+                        @endphp
+
+                        {{-- <a href="{{ route('customer.order-details', $order->id) }}" class="recent-order-link"> --}}
+
+                        <div class="recent-order-card">
+                            <div class="recent-order-left">
+
+                                {{-- Order Number + Badge --}}
+                                <div class="recent-order-top">
+
+                                    <h6 class="recent-order-id mb-0">
+                                        {{ $order->salesorder_no_prefix }}
+                                    </h6>
+
+                                    <span class="status-badge {{ $statusClass }}">
+                                        {{ $status }}
+                                    </span>
+
                                 </div>
+
+                                {{-- Order Details --}}
+                                <div class="recent-order-details">
+                                    {{ $order->total_quantity }} items •
+                                    ₹{{ number_format($order->total_amount, 2) }}
+                                </div>
+
+                                {{-- Date --}}
+                                <div class="recent-order-date">
+                                    {{ date('Y-m-d', strtotime($order->order_date)) }}
+                                </div>
+
                             </div>
-                            <div class="order-status">
-                                @php
-                                    $status = $order->status ?? $order['status'] ?? 'pending';
-                                    $statusClass = 'status-warning';
-                                    if ($status === 'delivered' || $status === 'completed') {
-                                        $statusClass = 'status-success';
-                                    } elseif ($status === 'shipped' || $status === 'processing') {
-                                        $statusClass = 'status-primary';
-                                    }
-                                @endphp
-                                <span class="status-badge {{ $statusClass }}">
-                                    {{ ucfirst($status) }}
-                                </span>
-                                <i class="bi bi-chevron-right chevron-icon"></i>
+
+                            {{-- Arrow --}}
+                            <div class="recent-order-arrow">
+                                <i class="bi bi-arrow-right"></i>
                             </div>
+
                         </div>
+
                     @empty
+
                         <div class="empty-state">
                             <div class="empty-state-icon">
                                 <i class="bi bi-box-seam"></i>
                             </div>
+
                             <p>No recent orders found</p>
                         </div>
                     @endforelse
+
                 </div>
             </div>
-
             {{-- Right Column: Warranty Alerts (col-lg-5) --}}
             <div class="col-lg-5">
                 <div class="warranty-card soft-ui-card">
@@ -625,8 +678,9 @@
                     @forelse($warranties ?? [] as $warranty)
                         <div class="warranty-item">
                             <div class="warranty-image">
-                                @if(isset($warranty->image) || isset($warranty['image']))
-                                    <img src="{{ $warranty->image ?? $warranty['image'] }}" alt="{{ $warranty->product_name ?? $warranty['product_name'] }}">
+                                @if (isset($warranty->image) || isset($warranty['image']))
+                                    <img src="{{ $warranty->image ?? $warranty['image'] }}"
+                                        alt="{{ $warranty->product_name ?? $warranty['product_name'] }}">
                                 @else
                                     <div class="warranty-image-placeholder">
                                         <i class="bi bi-image" style="font-size: 20px;"></i>
@@ -634,10 +688,14 @@
                                 @endif
                             </div>
                             <div class="warranty-info">
-                                <div class="warranty-title">{{ $warranty->product_name ?? $warranty['product_name'] ?? 'Product Name' }}</div>
-                                <div class="warranty-serial">SN: {{ $warranty->serial_number ?? $warranty['serial_number'] ?? 'N/A' }}</div>
+                                <div class="warranty-title">
+                                    {{ $warranty->product_name ?? ($warranty['product_name'] ?? 'Product Name') }}</div>
+                                <div class="warranty-serial">SN:
+                                    {{ $warranty->serial_number ?? ($warranty['serial_number'] ?? 'N/A') }}</div>
                                 <div class="warranty-countdown">
-                                    Expires in {{ $warranty->days_until_expiry ?? $warranty['days_until_expiry'] ?? '0' }} days
+                                    Expires in
+                                    {{ $warranty->days_until_expiry ?? ($warranty['days_until_expiry'] ?? '0') }}
+                                    days
                                 </div>
                             </div>
                         </div>
@@ -657,4 +715,3 @@
 
     </div>
 @endsection
-

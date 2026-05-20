@@ -14,7 +14,7 @@ class CustomerOrderController extends Controller
         $customerId = Auth::guard('customer')->user()->card_code;
 
         // dd($customerId);
-// 
+        // 
         $query = DB::table('saleorders as s')
             ->where('s.customer_webid', $customerId);
 

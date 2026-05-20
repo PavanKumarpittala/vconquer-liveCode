@@ -820,8 +820,6 @@ class QuotationController extends Controller
                     'ship_from' => $request->ship_from,
                     'sales_emp_name' => $saleEmpNames,
                     'expected_closing_date' =>  $request->update_expected_closing_date
-
-
                 ]);
 
 
@@ -843,6 +841,11 @@ class QuotationController extends Controller
                 $gst_rate = $request['row_item_gst_rate'][$i];
                 $gst_value = round($price_total_af_disc *  $gst_rate / 100);
                 $subtotal =  $price_total_af_disc + $gst_value;
+
+                $total_quantity += $quantity;
+                $total_after_disc += $price_total_af_disc;
+                $total_tax_value += $gst_value;
+                $total_amount += $subtotal;
 
                 // get Old Itemid to update or Insert
                 if (!empty($request['quotation_item_id'][$i])) {
@@ -888,6 +891,15 @@ class QuotationController extends Controller
                 $i++;
             }
 
+            DB::table('quotations')
+                ->where('id', $quotation_id)
+                ->update([
+                    'total_quantity' => $total_quantity,
+                    'total_after_disc' => $total_after_disc,
+                    'total_tax_value' => $total_tax_value,
+                    'total_amount' => $total_amount
+                ]);
+
             $saleOrderController = new SaleOrderController();
             $saleOrderController->updateQuotationOrderStatus($quotation_id);
 
@@ -897,7 +909,8 @@ class QuotationController extends Controller
                 $quotationUpdate = DB::table('quotations')
                     ->where('id', $quotation_id)
                     ->update([
-                        'quotation_date' => date('Y-m-d')
+                        'quotation_date' => date('Y-m-d'),
+                        // ''
                     ]);
             }
 

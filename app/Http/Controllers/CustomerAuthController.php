@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class CustomerAuthController extends Controller
 {
@@ -43,6 +44,22 @@ class CustomerAuthController extends Controller
 
     public function customerDashboard()
     {
-        return view('customer.dashboard.customer_dashboard');
+        $customerId = Auth::guard('customer')->user()->card_code;
+
+        // echo "<pre>";
+        // print_r($customerId);
+
+        $orders = DB::table('saleorders as s')
+            ->where('s.customer_webid', $customerId)
+            ->orderBy('s.created_at', 'desc')
+            ->limit('3')
+            ->get();
+
+
+        // echo "<pre>";
+        // print_r($orders);
+        // exit;
+
+        return view('customer.dashboard.customer_dashboard', compact('orders'));
     }
 }

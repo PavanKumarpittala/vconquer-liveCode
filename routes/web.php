@@ -202,7 +202,7 @@ Route::middleware('auth')->group(function () {
     Route::get('get-item-price/{itemId}/{custId}', [QuotationController::class, 'getQuotationItemWithPrice']);
     Route::post('store-quotation', [QuotationController::class, 'storeQuotation']);
     Route::post('update-quotation', [QuotationController::class, 'updateQuotation']);
-    Route::get('quotations', [QuotationController::class, 'index']);
+    Route::get('quotations_list', [QuotationController::class, 'index']);
     Route::get('quotations-json', [QuotationController::class, 'getQuotationsJson']);
     Route::get('quotation/{id}', [QuotationController::class, 'getQuotation']);
     Route::get('edit-quotation/{id}', [QuotationController::class, 'editQuotation']);

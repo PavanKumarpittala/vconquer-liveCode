@@ -45,8 +45,8 @@
 
         @if (Auth::user()->role != 6)
             <li
-                class="nav-item {{ Request::is('quotations', 'new-quotation', 'quotation/*', 'edit-quotation/*') ? 'active' : '' }}">
-                <a class="nav-link" href="{{ url('quotations') }}">
+                class="nav-item {{ Request::is('quotations_list', 'new-quotation', 'quotation/*', 'edit-quotation/*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ url('quotations_list') }}">
                     <i class="ti-layers-alt menu-icon"></i>
                     <span class="menu-title">Quotations</span>
                 </a>

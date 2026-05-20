@@ -167,7 +167,6 @@ class SalesReportController extends Controller
                 'sp.card_name as Sap_Customer_Name'
             ];
 
-            // Base query
             $baseQuery = DB::table('sap_sales_ct_ait as sca')
                 ->leftJoin('sap_customers as sp', 'sp.card_code', '=', 'sca.Customer_Code')
                 ->select($columns)
@@ -219,10 +218,6 @@ class SalesReportController extends Controller
                 }
             }
 
-            // if (!empty($request->sales_emp_name)) {
-            //     $baseQuery->where('sca.SlpName', $request->sales_emp_name);
-            // }
-
             if (!empty($request->sales_emp_name)) {
                 if (is_array($request->sales_emp_name)) {
                     $baseQuery->whereIn('sca.SlpName', $request->sales_emp_name);
@@ -230,10 +225,6 @@ class SalesReportController extends Controller
                     $baseQuery->where('sca.SlpName', $request->sales_emp_name);
                 }
             }
-
-            // if (!empty($request->sales_segmentation)) {
-            //     $baseQuery->where('sca.ItemProperty', $request->sales_segmentation);
-            // }
 
             if (!empty($request->sales_segmentation)) {
                 if (is_array($request->sales_segmentation)) {
@@ -243,10 +234,6 @@ class SalesReportController extends Controller
                 }
             }
 
-            // if (!empty($request->apple_sales_segmentation)) {
-            //     $baseQuery->where('sca.ItmsGrpNam', $request->apple_sales_segmentation);
-            // }
-
             if (!empty($request->apple_sales_segmentation)) {
                 if (is_array($request->apple_sales_segmentation)) {
                     $baseQuery->whereIn('sca.ItmsGrpNam', $request->apple_sales_segmentation);
@@ -255,8 +242,6 @@ class SalesReportController extends Controller
                 }
             }
 
-
-            // Total records without filter
             $totalRecords = DB::table('sap_sales_ct_ait')->count();
 
             // Filtered records count
@@ -275,7 +260,6 @@ class SalesReportController extends Controller
                 $paginatedQuery->skip($data['start'])->take($data['length']);
             }
 
-            // Final fetch
             $order = $paginatedQuery->get();
 
             // Response

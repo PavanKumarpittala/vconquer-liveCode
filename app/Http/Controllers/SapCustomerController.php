@@ -1537,6 +1537,11 @@ class SapCustomerController extends Controller
     function updateCustomerAddress(Request $request)
     {
         $data = $request->all();
+
+        // echo "<print>";
+        // echo json_encode(['data', $request->all()], JSON_PRETTY_PRINT);
+        // exit;
+
         try {
             DB::beginTransaction();
             $user_id = Auth::user()->id;
@@ -1594,8 +1599,10 @@ class SapCustomerController extends Controller
             return response()->json(['success' => 1, 'message' => 'Customer Addresses Updated successfully.']);
         } catch (\Exception $e) {
             DB::rollBack();
-            Log::info('Failed to Update Customer Addresses' . $e->getMessage());
-            return response()->json(array('success' => 0, 'message' => "Customer Addresses are not updated. Try again !"));
+            // Log::info('Failed to Update Customer Addresses' . $e->getMessage());
+            return response()->json(array('success' => 0,
+            'error' => $e->getMessage(),
+             'message' => "Customer Addresses are not updated. Try again !"));
         }
     }
 
