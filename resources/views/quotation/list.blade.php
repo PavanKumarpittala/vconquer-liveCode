@@ -1,4 +1,81 @@
 @extends('layouts.app')
+
+
+<style>
+    .text-right {
+        text-align: right;
+    }
+
+    .text-left {
+        text-align: left;
+    }
+
+    /* ==========================================
+       SECURITY STYLE
+    ========================================== */
+
+    html,
+    body {
+        overflow-x: hidden;
+    }
+
+    /* Disable selection */
+    html,
+    body,
+    * {
+        -webkit-user-select: none !important;
+        -moz-user-select: none !important;
+        -ms-user-select: none !important;
+        user-select: none !important;
+
+        -webkit-touch-callout: none !important;
+        -webkit-tap-highlight-color: transparent !important;
+    }
+
+    /* Disable drag */
+    img,
+    a,
+    table,
+    tr,
+    td,
+    div,
+    span {
+        -webkit-user-drag: none !important;
+        user-drag: none !important;
+        -webkit-touch-callout: none !important;
+    }
+
+    /* Disable text highlight */
+    ::selection {
+        background: transparent !important;
+    }
+
+    ::-moz-selection {
+        background: transparent !important;
+    }
+
+    /* Blur class for screenshot protection */
+    .screen-protected {
+        filter: blur(20px) !important;
+        transition: 0.2s ease;
+        pointer-events: none !important;
+    }
+
+    /* Disable print completely */
+    @media print {
+
+        html,
+        body {
+            display: none !important;
+            visibility: hidden !important;
+        }
+
+        * {
+            display: none !important;
+        }
+    }
+</style>
+
 @section('content')
     <div class="content-wrapper">
         <div class="card">
@@ -103,8 +180,18 @@
                                             <th>Convert To Sale Order</th>
                                             <th>Attachements</th>
                                             <th>Excepted Closed Date</th>
+                                            <th>Actions</th>
                                         </tr>
                                     </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="6" style="text-align:right;font-weight:bold;">
+                                                Total :
+                                            </th>
+                                            <th id="docTotalFooter"></th>
+                                            <th colspan="5"></th>
+                                        </tr>
+                                    </tfoot>
                                 </table>
                             </div>
 
@@ -297,21 +384,90 @@
                         "defaultContent": '-',
                         orderable: false
                     },
+                    {
+                        "data": "id",
+                        "name": "id",
+                        "orderable": false,
+                        // "render": function(data, type, row) {
+
+                        //     if (row.status_id == 1) {
+                        //         return `
+                    //             <button class="btn btn-danger btn-sm"
+                    //                 onclick="inactiveQuotation(${data})">
+                    //                 Inactivate
+                    //             </button>
+                    //         `;
+                        //     }
+
+                        //     return `
+                    //         <button class="btn btn-danger btn-sm" disabled>
+                    //             Inactivate
+                    //         </button>
+                    //     `;
+                        // }
+                        "render": function(data, type, row) {
+
+                            if (row.status_id == 1 || row.status_id == 4) {
+                                return `
+                                    <button class="btn btn-danger btn-sm"
+                                        onclick="changeQuotationStatus(${data}, 3)">
+                                        Inactivate
+                                    </button>
+                                `;
+                            }
+
+                            if (row.status_id == 3) {
+                                return `
+                                    <button class="btn btn-success btn-sm"
+                                        onclick="changeQuotationStatus(${data}, 4)">
+                                        Activate
+                                    </button>
+                                `;
+                            }
+
+                            return `
+                                <button class="btn btn-secondary btn-sm" disabled>
+                                    Closed
+                                </button>
+                            `;
+                        }
+                    },
 
                 ],
                 "order": [
                     [4, "DESC"]
                 ],
+                "footerCallback": function(row, data, start, end, display) {
+                    var api = this.api();
+
+                    // Column index of DocTotal = 6
+                    var pageTotal = api
+                        .column(6, {
+                            page: 'current'
+                        })
+                        .data()
+                        .reduce(function(a, b) {
+                            var x = parseFloat(a) || 0;
+                            var y = parseFloat(b) || 0;
+                            return x + y;
+                        }, 0);
+
+                    $('#docTotalFooter').html(
+                        '₹' + indian_number_format(pageTotal.toFixed(2))
+                    );
+                },
                 "fnRowCallback": function(nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     var page = this.fnPagingInfo().iPage;
                     var length = this.fnPagingInfo().iLength;
                     var index = (page * length + (iDisplayIndex + 1));
-                    var elink_url =
-                        `<a href="${public_path}/edit-quotation/${aData['id']}" class="btn btn-warning btn-sm">Edit</a> `;
-                    var elink = `<a href="#" class="btn btn-warning btn-sm">Edit</a> `;
-                    //if (aData['order_status'] == 3) {
-                    //  var elink = '-';
-                    //}
+                    ///-------------13-06-2026---------------
+                    if (aData['status_id'] == 2 || aData['status_id'] == 3 || aData['status_id'] == 4) {
+                        var elink_url =
+                            `<button class="btn btn-warning btn-sm" disabled>Edit</button>`;
+                    } else {
+                        var elink_url =
+                            `<a href="${public_path}/edit-quotation/${aData['id']}" class="btn btn-warning btn-sm">Edit</a>`;
+                    }
 
                     var link = ` <a href="${public_path}/quotation/${aData['id']}">SQ-${quoteNo}</a>`;
 
@@ -327,18 +483,34 @@
 
                     var status = '';
 
+                    //----------------13-06-2026----------------
+                    var status = '';
+
                     if (aData['status_id'] == 1) {
                         status = '<label class="badge badge-success">Open</label>';
-                    } else if (aData['status_id'] == 2) { // Close
+                    } else if (aData['status_id'] == 2) {
                         status = '<label class="badge badge-danger">Close</label>';
+                    } else if (aData['status_id'] == 3) {
+                        status = '<label class="badge badge-secondary">Inactive</label>';
+                    } else if (aData['status_id'] == 4) {
+                        status = '<label class="badge badge-secondary">Active</label>';
                     }
                     $('td:eq(7)', nRow).html(status);
 
-                    if (aData['order_status'] != 3) {
-                        var copytoorder = `<a class="status-label" href="${public_path}/new-quotation-sales/${aData['id']}">
-                        <label class="badge badge-success">Convert to SalesOrder</label></a>`;
+                    //-------13-06---2026---------
+                    if (aData['status_id'] == 2 || aData['status_id'] == 3) {
+                        var copytoorder =
+                            '<button class="btn btn-secondary btn-sm" disabled>Convert to Sales Order</button>';
+
+                    } else if (aData['status_id'] == 1 || aData['status_id'] == 4) {
+                        var copytoorder = `
+                        <a class="btn btn-success btn-sm"
+                        href="${public_path}/new-quotation-sales/${aData['id']}">
+                        Convert to Sales Order
+                        </a>`;
                     } else {
-                        var copytoorder = '<label class="badge badge-danger">Completed</label>'
+                        var copytoorder =
+                            '<label class="badge badge-danger">Completed</label>';
                     }
 
                     $('td:eq(9)', nRow).html(copytoorder);
@@ -530,5 +702,208 @@
                 });
             });
         });
+    </script>
+
+    <script>
+        $(document).ready(function() {
+
+            // ==========================================
+            // 1. DISABLE RIGHT CLICK
+            // Windows + Mac
+            // ==========================================
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }, true);
+
+            window.oncontextmenu = function() {
+                return false;
+            };
+
+
+            // ==========================================
+            // 2. DISABLE DRAGGING
+            // ==========================================
+            document.addEventListener('dragstart', function(e) {
+                e.preventDefault();
+                return false;
+            }, true);
+
+            document.addEventListener('drop', function(e) {
+                e.preventDefault();
+                return false;
+            }, true);
+
+            $('img, a').on('dragstart', function(e) {
+                e.preventDefault();
+                return false;
+            });
+
+
+            // ==========================================
+            // 3. DISABLE PRINT
+            // Ctrl + P (Windows)
+            // Cmd + P (Mac)
+            // ==========================================
+            document.addEventListener('keydown', function(e) {
+
+                // Windows CTRL + P
+                if (e.ctrlKey && e.key.toLowerCase() === 'p') {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // Mac CMD + P
+                if (e.metaKey && e.key.toLowerCase() === 'p') {
+                    e.preventDefault();
+                    return false;
+                }
+
+            });
+
+            // Override print function
+            window.print = function() {
+                return false;
+            };
+
+            // Hide content before print
+            window.onbeforeprint = function() {
+                document.body.style.display = 'none';
+            };
+
+            // Restore after print
+            window.onafterprint = function() {
+                document.body.style.display = 'block';
+            };
+
+
+            // ==========================================
+            // 4. SCREENSHOT BLUR (BEST EFFORT)
+            // ==========================================
+            function blurScreen() {
+
+                $('body').addClass('screen-protected');
+
+                setTimeout(function() {
+                    $('body').removeClass('screen-protected');
+                }, 1200);
+            }
+
+            document.addEventListener('keydown', function(e) {
+
+                // Windows PrintScreen
+                if (e.key === 'PrintScreen') {
+                    blurScreen();
+                }
+
+                // Windows Snipping Tool
+                if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's') {
+                    blurScreen();
+                }
+
+                // Mac Screenshot:
+                // Cmd + Shift + 3
+                // Cmd + Shift + 4
+                // Cmd + Shift + 5
+                if (
+                    e.metaKey &&
+                    e.shiftKey && ['3', '4', '5'].includes(e.key)
+                ) {
+                    blurScreen();
+                }
+
+            });
+
+
+            // ==========================================
+            // 5. DEVELOPER TOOLS DETECTION
+            // Blur screen if devtools open
+            // ==========================================
+            const threshold = 160;
+
+            setInterval(function() {
+
+                if (
+                    window.outerWidth - window.innerWidth > threshold ||
+                    window.outerHeight - window.innerHeight > threshold
+                ) {
+
+                    $('body').addClass('screen-protected');
+
+                } else {
+
+                    $('body').removeClass('screen-protected');
+                }
+
+            }, 500);
+
+
+            // ==========================================
+            // 6. DISABLE KEY SHORTCUTS
+            // ==========================================
+            document.addEventListener('keydown', function(e) {
+
+                // F12
+                if (e.keyCode === 123) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // Ctrl+Shift+I
+                if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'i') {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // Ctrl+Shift+J
+                if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'j') {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // Ctrl+U
+                if (e.ctrlKey && e.key.toLowerCase() === 'u') {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // Mac Cmd+Option+I
+                if (e.metaKey && e.altKey && e.key.toLowerCase() === 'i') {
+                    e.preventDefault();
+                    return false;
+                }
+
+            });
+
+        });
+
+        //-------------13-06-2026-----------
+        function changeQuotationStatus(id, status) {
+
+            let message = status == 3 ?
+                'Are you sure you want to inactivate this Quotation?' :
+                'Are you sure you want to activate this Quotation?';
+
+            if (!confirm(message)) {
+                return;
+            }
+
+            $.ajax({
+                url: "{{ url('quotation-inactive') }}/" + id,
+                type: 'POST',
+                data: {
+                    status: status,
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(response) {
+                    alert(response.message);
+                    $('.dataTable').DataTable().ajax.reload();
+                },
+                error: function() {
+                    alert('Something went wrong.');
+                }
+            });
+        }
     </script>
 @endpush

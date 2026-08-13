@@ -81,7 +81,7 @@ class SaleOrderController extends Controller
                     $role_id = $user->role;
                     $user_id = $user->id;
 
-                    if ($role_id == 1 || $role_id == 6) {
+                    if ($role_id == 1 || $role_id == 6 || $role_id == 8) {
                     } elseif ($role_id == 4 || $role_id == 5) {
                         $users = DB::table('user_assigned')
                             ->where('user', $user_id)
@@ -411,7 +411,7 @@ class SaleOrderController extends Controller
         $name =  Auth::user()->name;
 
         $user = Auth::user();
-        if ($role_id = Auth::user()->role == 1 || $role_id = Auth::user()->role == 6) {
+        if ($role_id = Auth::user()->role == 1 || $role_id = Auth::user()->role == 6 || $role_id = Auth::user()->role == 8) {
 
             $saleEmpNames = DB::table('users')
                 ->select('name', 'id')

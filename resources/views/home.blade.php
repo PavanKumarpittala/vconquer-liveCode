@@ -85,7 +85,9 @@
             color: red;
         }
 
-
+        /* .card-string{
+                                                                          height: 120px;
+                                                                        } */
         .card-string {
             min-height: auto;
             /* ✅ Allows the card to expand dynamically */
@@ -656,13 +658,13 @@
                             <!---------------- 02-07-2025 ------------------------------------------------------------>
 
                             <!-- <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                                <p class="mb-0"><span class="text-success ms-1 customer-size">Total Value</span></p>
-                                                                                                <h4 class="mb-0">
-                                                                                                    <a class="fiscalYearLink" id="totalValueLink" style="font-size: 16px; cursor: pointer;">
-                                                                                                        {{ !empty($yearlyWiseSalesData[0]) ? indian_number_format($yearlyWiseSalesData[0]->total_amount) : '0' }}
-                                                                                                    </a>
-                                                                                                </h4>
-                                                                                            </div> -->
+                                                                                            <p class="mb-0"><span class="text-success ms-1 customer-size">Total Value</span></p>
+                                                                                            <h4 class="mb-0">
+                                                                                                <a class="fiscalYearLink" id="totalValueLink" style="font-size: 16px; cursor: pointer;">
+                                                                                                    {{ !empty($yearlyWiseSalesData[0]) ? indian_number_format($yearlyWiseSalesData[0]->total_amount) : '0' }}
+                                                                                                </a>
+                                                                                            </h4>
+                                                                                        </div> -->
 
                         </div>
                     </div>
@@ -693,7 +695,7 @@
                             </h4>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <p class="mb-0"><span class="text-danger ms-1 customer-size">Emp Over Due</span></p>
+                            <p class="mb-0"><span class="text-danger ms-1 customer-size">Over Due</span></p>
                             <h4 class="mb-0">
                                 <a class="hyperlink-nostyle text-danger" href="{{ url('hierarcchy_tree_display') }}">
                                     {{ isset($EMP_Over_Amount_Sum) ? indian_number_format($EMP_Over_Amount_Sum) : '0' }}
@@ -761,168 +763,168 @@
 
             <!-- <div class="col-md-3 grid-margin stretch-card"> -->
             <!-- <div class="card card-string">
-                                                                                          <div class="card-body">
-                                                                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                              <p class="card-title text-md-left text-xl-left mb-0">No. of opportunity</p>
-                                                                                              <a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">
-                                                                                                <h3 class="mb-0">{{ $OpportunitiesCount }}</h3>
-                                                                                              </a>
-                                                                                            </div>
-                                                                                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                              <p class="mb-0"><span class="text-success ms-1 customer-size">Open:</span></p>
-                                                                                              <h4 class="mb-0">
-                                                                                                <a class="hyperlink-nostyle" href="{{ url('opportunities') }}">
-                                                                                                  {{ $openOpportunittes }}
-                                                                                                </a>
-                                                                                                <span id="invoices-active"></span>
-                                                                                                <span class="text-black ms-1 customer-size">
-                                                                                                  {{-- <small class="text-success">(open)</small> --}}
-                                                                                                </span>
-                                                                                              </h4>
-
-                                                                                            </div>
-                                                                                            <div class="d-flex justify-content-between align-items-center">
-                                                                                              <p class="mb-0"><span class="text-warning ms-1 lead-size">Close:</span></p>
-                                                                                              <h4 class="mb-0">
-                                                                                                <a class="hyperlink-nostyle" href="{{ url('opportunities') }}">
-                                                                                                    {{ $CloseOpportunities }}
-                                                                                                </a>
-                                                                                                <span id="invoices-inactive"></span>
-                                                                                                <span class="text-warning ms-1 lead-size">
-                                                                                                  {{-- <small>(close)</small> --}}
-                                                                                                </span>
-                                                                                              </h4>
-                                                                                            </div>
-                                                                                          </div>
-                                                                                        </div> -->
-            <!-- </div> -->
-
-            <!-- <div class="col-md-3 grid-margin stretch-card">
-                                                                                          <div class="card card-string">
-                                                                                            <div class="card-body">
-                                                                                              <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                                <p class="card-title text-md-left text-xl-left mb-0">No. of Quotations</p>
-                                                                                                <a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('quotations') }}">
-                                                                                                  <h3 class="mb-0">{{ $QuotationCount }}</h3>
-                                                                                                </a>
-                                                                                              </div>
-                                                                                              <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                                <p class="mb-0"><span class="text-success ms-1 customer-size">Open:</span></p>
-                                                                                                <h4 class="mb-0">
-                                                                                                  <a class="hyperlink-nostyle" href="{{ url('quotations') }}">
-                                                                                                    {{ $openquotations }}
-                                                                                                  </a>
-                                                                                                  <span id="invoices-active"></span>
-                                                                                                  <span class="text-black ms-1 customer-size">
-                                                                                                    {{-- <small class="text-success">(open)</small> --}}
-                                                                                                  </span>
-                                                                                                </h4>
-
-                                                                                              </div>
-                                                                                              <div class="d-flex justify-content-between align-items-center">
-                                                                                                <p class="mb-0"><span class="text-warning ms-1 lead-size">Close:</span></p>
-                                                                                                <h4 class="mb-0">
-                                                                                                  <a class="hyperlink-nostyle" href="{{ url('opportunities') }}">
-                                                                                                      {{ $Closequotations }}
-                                                                                                  </a>
-                                                                                                  <span id="invoices-inactive"></span>
-                                                                                                  <span class="text-warning ms-1 lead-size">
-                                                                                                    {{-- <small>(close)</small> --}}
-                                                                                                  </span>
-                                                                                                </h4>
-                                                                                              </div>
-                                                                                            </div>
-                                                                                          </div>
-                                                                                  </div> -->
-
-            <!-- <div class="col-md-3 grid-margin stretch-card">
-                                                                                    <div class="card card-string">
-                                                                                      <div class="card-body card-string h-auto">
+                                                                                      <div class="card-body">
                                                                                         <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                          <p class="card-title text-md-left text-xl-left mb-0">No. of Sales Order</p>
-                                                                                          <a class="hyperlink-nostyle" href="{{ url('saleorders') }}">
-                                                                                            <h3 class="mb-0">{{ $SalesOrderCount }}</h3>
+                                                                                          <p class="card-title text-md-left text-xl-left mb-0">No. of opportunity</p>
+                                                                                          <a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">
+                                                                                            <h3 class="mb-0">{{ $OpportunitiesCount }}</h3>
                                                                                           </a>
                                                                                         </div>
                                                                                         <div class="d-flex justify-content-between align-items-center mb-2">
                                                                                           <p class="mb-0"><span class="text-success ms-1 customer-size">Open:</span></p>
                                                                                           <h4 class="mb-0">
-                                                                                                <a class="hyperlink-nostyle" href="{{ url('saleorders') }}">
-                                                                                                    {{ $opensalesOrder }}
-                                                                                                </a>
+                                                                                            <a class="hyperlink-nostyle" href="{{ url('opportunities') }}">
+                                                                                              {{ $openOpportunittes }}
+                                                                                            </a>
+                                                                                            <span id="invoices-active"></span>
+                                                                                            <span class="text-black ms-1 customer-size">
+                                                                                              {{-- <small class="text-success">(open)</small> --}}
+                                                                                            </span>
                                                                                           </h4>
+
                                                                                         </div>
-                                                                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                          <p class="mb-0"><span class="text-success ms-1 lead-size">Under Processed:</span></p>
-                                                                                          <h4 class="mb-0">
-                                                                                                <a class="hyperlink-nostyle" href="{{ url('saleorders') }}">
-                                                                                                    {{ $salesunderprocesssedCount }}
-                                                                                                </a>
-                                                                                          </h4>
-                                                                                        </div>
-                                                                                        <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                          <p class="mb-0"><span class="text-success ms-1 lead-size">Approved:</span></p>
-                                                                                          <h4 class="mb-0">
-                                                                                                <a class="hyperlink-nostyle" href="{{ url('saleorders') }}">
-                                                                                                    {{ $salesapprovedCount }}
-                                                                                                </a>
-                                                                                          </h4>
-                                                                                        </div>
-                                                                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                        <div class="d-flex justify-content-between align-items-center">
                                                                                           <p class="mb-0"><span class="text-warning ms-1 lead-size">Close:</span></p>
                                                                                           <h4 class="mb-0">
-                                                                                            <a class="hyperlink-nostyle" href="{{ url('saleorders') }}">
-                                                                                                {{ $Closesalesorder }}
+                                                                                            <a class="hyperlink-nostyle" href="{{ url('opportunities') }}">
+                                                                                                {{ $CloseOpportunities }}
                                                                                             </a>
+                                                                                            <span id="invoices-inactive"></span>
+                                                                                            <span class="text-warning ms-1 lead-size">
+                                                                                              {{-- <small>(close)</small> --}}
+                                                                                            </span>
                                                                                           </h4>
-                                                                                        </div>
-                                                                                      </div>
-                                                                                    </div>
-                                                                                  </div> -->
-
-            <!-- <div class="col-md-3 grid-margin stretch-card"> -->
-            <!-- <div class="card">
-                                                                                      <div class="card-body">
-                                                                                        <div class="statuses">
-                                                                                          <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                            <p class="mb-0"style="color: #007bff;">Prospect:</p>
-                                                                                            <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $Prospectcount }}</a></h4>
-                                                                                          </div>
-                                                                                          <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                            <p class="mb-0" style="color: #17a2b8;">Identify Account Needs:</p>
-                                                                                            <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $identifyaccountCount }}</a></h4>
-                                                                                          </div>
-                                                                                          <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                            <p class="mb-0" style="color: #ffc107;">Proposal:</p>
-                                                                                            <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $ProposalCount }}</a></h4>
-                                                                                          </div>
-                                                                                          <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                            <p class="mb-0" style="color: #ff9900;">Proposal / Quote:</p>
-                                                                                            <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $proposal_quote }}</a></h4>
-                                                                                          </div>
-                                                                                          <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                            <p class="mb-0" style="color: #8bc34a;">Negotiate:</p>
-                                                                                            <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $negotiate_count }}</a></h4>
-                                                                                          </div>
-                                                                                          <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                            <p class="mb-0" style="color: #4caf50;">Negotiate to Close:</p>
-                                                                                            <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $negotiate_to_close }}</a></h4>
-                                                                                          </div>
-                                                                                          <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                            <p class="mb-0" style="color: #2ecc71;">Closed Won:</p>
-                                                                                            <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $closed_won }}</a></h4>
-                                                                                          </div>
-                                                                                          <div class="d-flex justify-content-between align-items-center mb-2">
-                                                                                            <p class="mb-0" style="color: #e74a3b;">Closed Lost:</p>
-                                                                                            <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $closed_lost }}</a></h4>
-                                                                                          </div>
-                                                                                          <div class="d-flex justify-content-between align-items-center">
-                                                                                            <p class="mb-0" style="color: #6c757d;">Closed Abandoned:</p>
-                                                                                            <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $closed_abandoded }}</a></h4>
-                                                                                          </div>
                                                                                         </div>
                                                                                       </div>
                                                                                     </div> -->
+            <!-- </div> -->
+
+            <!-- <div class="col-md-3 grid-margin stretch-card">
+                                                                                      <div class="card card-string">
+                                                                                        <div class="card-body">
+                                                                                          <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                            <p class="card-title text-md-left text-xl-left mb-0">No. of Quotations</p>
+                                                                                            <a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('quotations') }}">
+                                                                                              <h3 class="mb-0">{{ $QuotationCount }}</h3>
+                                                                                            </a>
+                                                                                          </div>
+                                                                                          <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                            <p class="mb-0"><span class="text-success ms-1 customer-size">Open:</span></p>
+                                                                                            <h4 class="mb-0">
+                                                                                              <a class="hyperlink-nostyle" href="{{ url('quotations') }}">
+                                                                                                {{ $openquotations }}
+                                                                                              </a>
+                                                                                              <span id="invoices-active"></span>
+                                                                                              <span class="text-black ms-1 customer-size">
+                                                                                                {{-- <small class="text-success">(open)</small> --}}
+                                                                                              </span>
+                                                                                            </h4>
+
+                                                                                          </div>
+                                                                                          <div class="d-flex justify-content-between align-items-center">
+                                                                                            <p class="mb-0"><span class="text-warning ms-1 lead-size">Close:</span></p>
+                                                                                            <h4 class="mb-0">
+                                                                                              <a class="hyperlink-nostyle" href="{{ url('opportunities') }}">
+                                                                                                  {{ $Closequotations }}
+                                                                                              </a>
+                                                                                              <span id="invoices-inactive"></span>
+                                                                                              <span class="text-warning ms-1 lead-size">
+                                                                                                {{-- <small>(close)</small> --}}
+                                                                                              </span>
+                                                                                            </h4>
+                                                                                          </div>
+                                                                                        </div>
+                                                                                      </div>
+                                                                              </div> -->
+
+            <!-- <div class="col-md-3 grid-margin stretch-card">
+                                                                                <div class="card card-string">
+                                                                                  <div class="card-body card-string h-auto">
+                                                                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                      <p class="card-title text-md-left text-xl-left mb-0">No. of Sales Order</p>
+                                                                                      <a class="hyperlink-nostyle" href="{{ url('saleorders') }}">
+                                                                                        <h3 class="mb-0">{{ $SalesOrderCount }}</h3>
+                                                                                      </a>
+                                                                                    </div>
+                                                                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                      <p class="mb-0"><span class="text-success ms-1 customer-size">Open:</span></p>
+                                                                                      <h4 class="mb-0">
+                                                                                            <a class="hyperlink-nostyle" href="{{ url('saleorders') }}">
+                                                                                                {{ $opensalesOrder }}
+                                                                                            </a>
+                                                                                      </h4>
+                                                                                    </div>
+                                                                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                      <p class="mb-0"><span class="text-success ms-1 lead-size">Under Processed:</span></p>
+                                                                                      <h4 class="mb-0">
+                                                                                            <a class="hyperlink-nostyle" href="{{ url('saleorders') }}">
+                                                                                                {{ $salesunderprocesssedCount }}
+                                                                                            </a>
+                                                                                      </h4>
+                                                                                    </div>
+                                                                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                      <p class="mb-0"><span class="text-success ms-1 lead-size">Approved:</span></p>
+                                                                                      <h4 class="mb-0">
+                                                                                            <a class="hyperlink-nostyle" href="{{ url('saleorders') }}">
+                                                                                                {{ $salesapprovedCount }}
+                                                                                            </a>
+                                                                                      </h4>
+                                                                                    </div>
+                                                                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                      <p class="mb-0"><span class="text-warning ms-1 lead-size">Close:</span></p>
+                                                                                      <h4 class="mb-0">
+                                                                                        <a class="hyperlink-nostyle" href="{{ url('saleorders') }}">
+                                                                                            {{ $Closesalesorder }}
+                                                                                        </a>
+                                                                                      </h4>
+                                                                                    </div>
+                                                                                  </div>
+                                                                                </div>
+                                                                              </div> -->
+
+            <!-- <div class="col-md-3 grid-margin stretch-card"> -->
+            <!-- <div class="card">
+                                                                                  <div class="card-body">
+                                                                                    <div class="statuses">
+                                                                                      <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                        <p class="mb-0"style="color: #007bff;">Prospect:</p>
+                                                                                        <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $Prospectcount }}</a></h4>
+                                                                                      </div>
+                                                                                      <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                        <p class="mb-0" style="color: #17a2b8;">Identify Account Needs:</p>
+                                                                                        <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $identifyaccountCount }}</a></h4>
+                                                                                      </div>
+                                                                                      <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                        <p class="mb-0" style="color: #ffc107;">Proposal:</p>
+                                                                                        <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $ProposalCount }}</a></h4>
+                                                                                      </div>
+                                                                                      <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                        <p class="mb-0" style="color: #ff9900;">Proposal / Quote:</p>
+                                                                                        <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $proposal_quote }}</a></h4>
+                                                                                      </div>
+                                                                                      <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                        <p class="mb-0" style="color: #8bc34a;">Negotiate:</p>
+                                                                                        <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $negotiate_count }}</a></h4>
+                                                                                      </div>
+                                                                                      <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                        <p class="mb-0" style="color: #4caf50;">Negotiate to Close:</p>
+                                                                                        <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $negotiate_to_close }}</a></h4>
+                                                                                      </div>
+                                                                                      <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                        <p class="mb-0" style="color: #2ecc71;">Closed Won:</p>
+                                                                                        <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $closed_won }}</a></h4>
+                                                                                      </div>
+                                                                                      <div class="d-flex justify-content-between align-items-center mb-2">
+                                                                                        <p class="mb-0" style="color: #e74a3b;">Closed Lost:</p>
+                                                                                        <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $closed_lost }}</a></h4>
+                                                                                      </div>
+                                                                                      <div class="d-flex justify-content-between align-items-center">
+                                                                                        <p class="mb-0" style="color: #6c757d;">Closed Abandoned:</p>
+                                                                                        <h4 class="mb-0"><a onclick="setCustomerStatus('active')" class="hyperlink-nostyle" href="{{ url('opportunities') }}">{{ $closed_abandoded }}</a></h4>
+                                                                                      </div>
+                                                                                    </div>
+                                                                                  </div>
+                                                                                </div> -->
             <!-- </div> -->
 
 
@@ -1263,88 +1265,88 @@
 
             <div class="row" id="dash-datatable-saleemp-row">
                 <!-- <div class="col-md-7 grid-margin stretch-card">
-                                                                                    <div class="card">
+                                                                                <div class="card">
+                                                                                  <div class="card-body">
+                                                                                    <p class="card-title mb-0">Sales Employees<strong>({{ $totalCustomerByAllSalesEmp }})</strong></p>
+                                                                                    <div class="table-responsive">
+                                                                                      <table id="dash-datatable-saleemp" class="table table-striped table-borderless">
+                                                                                        <thead>
+                                                                                          <tr>
+                                                                                            <th>Sales Employee</th>
+                                                                                            <th>Customers </th>
+                                                                                          </tr>
+                                                                                        </thead>
+                                                                                        <tbody>
+                                                                                            @foreach ($customersBySalesEmp as $result)
+    <tr>
+                                                                                                <td>{{ $result['sales_emp_name'] }}</td>
+                                                                                                <td class="fw-bold"><a href="{{ url('sap-webid-customers') }}" onclick="setSalesEmployeeFilter('{{ $result['sales_emp_name'] }}')">{{ $result['total'] }}</a></td>
+                                                                                              </tr>
+    @endforeach
+                                                                                        </tbody>
+                                                                                      </table>
+                                                                                      <div id="view-more">View More</div>
+                                                                                      <div id="view-less" style="display: none;">View Less</div>
+                                                                                    </div>
+                                                                                  </div>
+                                                                                </div>
+                                                                              </div> -->
+                <!-- <div class="col-md-5 grid-margin stretch-card">
+                                                                                <div class="card">
+                                                                                    <div class="card-body">
+                                                                                      <p class="card-title mb-0">Category</p>
+                                                                                      <div class="table-responsive">
+                                                                                        <table id="dash-datatable-category" class="table table-striped table-borderless">
+                                                                                          <thead>
+                                                                                            <tr>
+                                                                                              <th>Category</th>
+                                                                                              <th>Customers</th>
+                                                                                            </tr>
+                                                                                          </thead>
+                                                                                          <tbody>
+                                                                                              @foreach ($customersByCategory as $result)
+    <tr>
+                                                                                                  <td>{{ $result['category'] }}</td>
+                                                                                                  <td class="fw-bold"><a href="{{ url('sap-webid-customers') }}" onclick="setCategoryFilter('{{ $result['category'] }}')">{{ $result['total'] }}</a></td>
+                                                                                                </tr>
+    @endforeach
+                                                                                          </tbody>
+                                                                                        </table>
+                                                                                        <div id="cview-more">View More</div>
+                                                                                        <div id="cview-less" style="display: none;">View Less</div>
+                                                                                      </div>
+                                                                                    </div>
+                                                                                  </div>
+                                                                              </div> -->
+            </div>
+            <div class="row">
+                <!-- <div class="col-md-6 stretch-card grid-margin">
+                                                                                  <div class="card">
                                                                                       <div class="card-body">
-                                                                                        <p class="card-title mb-0">Sales Employees<strong>({{ $totalCustomerByAllSalesEmp }})</strong></p>
+                                                                                        <p class="card-title mb-0">Sub Category</p>
                                                                                         <div class="table-responsive">
-                                                                                          <table id="dash-datatable-saleemp" class="table table-striped table-borderless">
+                                                                                          <table id="dash-datatable-subcategory" class="table table-striped table-borderless">
                                                                                             <thead>
                                                                                               <tr>
-                                                                                                <th>Sales Employee</th>
-                                                                                                <th>Customers </th>
+                                                                                                <th>Sub Category</th>
+                                                                                                <th>Customers</th>
                                                                                               </tr>
                                                                                             </thead>
                                                                                             <tbody>
-                                                                                                @foreach ($customersBySalesEmp as $result)
+                                                                                                @foreach ($customersBySubCategory as $result)
     <tr>
-                                                                                                    <td>{{ $result['sales_emp_name'] }}</td>
-                                                                                                    <td class="fw-bold"><a href="{{ url('sap-webid-customers') }}" onclick="setSalesEmployeeFilter('{{ $result['sales_emp_name'] }}')">{{ $result['total'] }}</a></td>
+                                                                                                    <td>{{ $result['subcategory'] }}</td>
+                                                                                                    <td class="fw-bold"><a href="{{ url('sap-webid-customers') }}" onclick="setSubCategoryFilter('{{ $result['subcategory'] }}')">{{ $result['total'] }}</a></td>
                                                                                                   </tr>
     @endforeach
                                                                                             </tbody>
                                                                                           </table>
-                                                                                          <div id="view-more">View More</div>
-                                                                                          <div id="view-less" style="display: none;">View Less</div>
-                                                                                        </div>
+                                                                                              <div id="scview-more">View More</div>
+                                                                                            <div id="scview-less" style="display: none;">View Less</div>
                                                                                       </div>
-                                                                                    </div>
-                                                                                  </div> -->
-                <!-- <div class="col-md-5 grid-margin stretch-card">
-                                                                                    <div class="card">
-                                                                                        <div class="card-body">
-                                                                                          <p class="card-title mb-0">Category</p>
-                                                                                          <div class="table-responsive">
-                                                                                            <table id="dash-datatable-category" class="table table-striped table-borderless">
-                                                                                              <thead>
-                                                                                                <tr>
-                                                                                                  <th>Category</th>
-                                                                                                  <th>Customers</th>
-                                                                                                </tr>
-                                                                                              </thead>
-                                                                                              <tbody>
-                                                                                                  @foreach ($customersByCategory as $result)
-    <tr>
-                                                                                                      <td>{{ $result['category'] }}</td>
-                                                                                                      <td class="fw-bold"><a href="{{ url('sap-webid-customers') }}" onclick="setCategoryFilter('{{ $result['category'] }}')">{{ $result['total'] }}</a></td>
-                                                                                                    </tr>
-    @endforeach
-                                                                                              </tbody>
-                                                                                            </table>
-                                                                                            <div id="cview-more">View More</div>
-                                                                                            <div id="cview-less" style="display: none;">View Less</div>
-                                                                                          </div>
-                                                                                        </div>
                                                                                       </div>
-                                                                                  </div> -->
-            </div>
-            <div class="row">
-                <!-- <div class="col-md-6 stretch-card grid-margin">
-                                                                                      <div class="card">
-                                                                                          <div class="card-body">
-                                                                                            <p class="card-title mb-0">Sub Category</p>
-                                                                                            <div class="table-responsive">
-                                                                                              <table id="dash-datatable-subcategory" class="table table-striped table-borderless">
-                                                                                                <thead>
-                                                                                                  <tr>
-                                                                                                    <th>Sub Category</th>
-                                                                                                    <th>Customers</th>
-                                                                                                  </tr>
-                                                                                                </thead>
-                                                                                                <tbody>
-                                                                                                    @foreach ($customersBySubCategory as $result)
-    <tr>
-                                                                                                        <td>{{ $result['subcategory'] }}</td>
-                                                                                                        <td class="fw-bold"><a href="{{ url('sap-webid-customers') }}" onclick="setSubCategoryFilter('{{ $result['subcategory'] }}')">{{ $result['total'] }}</a></td>
-                                                                                                      </tr>
-    @endforeach
-                                                                                                </tbody>
-                                                                                              </table>
-                                                                                                  <div id="scview-more">View More</div>
-                                                                                                <div id="scview-less" style="display: none;">View Less</div>
-                                                                                          </div>
-                                                                                          </div>
-                                                                                      </div>
-                                                                                  </div> -->
+                                                                                  </div>
+                                                                              </div> -->
 
                 <div class="col-md-6 stretch-card grid-margin">
                     <div class="card">
@@ -1381,236 +1383,236 @@
         </div>
         <div class="row">
             <!-- <div class="col-md-6 grid-margin stretch-card">
-                                                                                      <div class="card">
-                                                                                        <div class="card-body">
-                                                                                          <p class="card-title">Order and Downloads</p>
-                                                                                          <p class="text-muted fw-light">The total number of sessions within the date range. It is the period time a user is actively engaged with your website, page or app, etc</p>
-                                                                                          <div class="d-flex flex-wrap mb-5">
-                                                                                            <div class="me-5 mt-3">
-                                                                                              <p class="text-muted">Order value</p>
-                                                                                              <h3>12.3k</h3>
-                                                                                            </div>
-                                                                                            <div class="me-5 mt-3">
-                                                                                              <p class="text-muted">Orders</p>
-                                                                                              <h3>14k</h3>
-                                                                                            </div>
-                                                                                            <div class="me-5 mt-3">
-                                                                                              <p class="text-muted">Users</p>
-                                                                                              <h3>71.56%</h3>
-                                                                                            </div>
-                                                                                            <div class="mt-3">
-                                                                                              <p class="text-muted">Downloads</p>
-                                                                                              <h3>34040</h3>
-                                                                                            </div>
-                                                                                          </div>
-                                                                                          <canvas id="order-chart"></canvas>
+                                                                                  <div class="card">
+                                                                                    <div class="card-body">
+                                                                                      <p class="card-title">Order and Downloads</p>
+                                                                                      <p class="text-muted fw-light">The total number of sessions within the date range. It is the period time a user is actively engaged with your website, page or app, etc</p>
+                                                                                      <div class="d-flex flex-wrap mb-5">
+                                                                                        <div class="me-5 mt-3">
+                                                                                          <p class="text-muted">Order value</p>
+                                                                                          <h3>12.3k</h3>
+                                                                                        </div>
+                                                                                        <div class="me-5 mt-3">
+                                                                                          <p class="text-muted">Orders</p>
+                                                                                          <h3>14k</h3>
+                                                                                        </div>
+                                                                                        <div class="me-5 mt-3">
+                                                                                          <p class="text-muted">Users</p>
+                                                                                          <h3>71.56%</h3>
+                                                                                        </div>
+                                                                                        <div class="mt-3">
+                                                                                          <p class="text-muted">Downloads</p>
+                                                                                          <h3>34040</h3>
                                                                                         </div>
                                                                                       </div>
-                                                                                    </div> -->
+                                                                                      <canvas id="order-chart"></canvas>
+                                                                                    </div>
+                                                                                  </div>
+                                                                                </div> -->
             <!-- <div class="col-md-6 grid-margin stretch-card">
-                                                                                      <div class="card">
-                                                                                        <div class="card-body">
-                                                                                          <p class="card-title">Sales Report</p>
-                                                                                          <p class="text-muted fw-light">The total number of sessions within the date range. It is the period time a user is actively engaged with your website, page or app, etc</p>
-                                                                                          <div id="sales-legend" class="chartjs-legend mt-4 mb-2"></div>
-                                                                                          <canvas id="sales-chart"></canvas>
-                                                                                        </div>
-                                                                                        <div class="card border-right-0 border-left-0 border-bottom-0">
-                                                                                          <div class="d-flex justify-content-center justify-content-md-end">
-                                                                                            <div class="dropdown flex-md-grow-1 flex-xl-grow-0">
-                                                                                              <button class="btn btn-lg btn-outline-dark dropdown-toggle rounded-0 border-top-0 border-bottom-0" type="button" id="dropdownMenuDate2" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                                                                                                Today
-                                                                                              </button>
-                                                                                              <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuDate2">
-                                                                                                <a class="dropdown-item" href="#">January - March</a>
-                                                                                                <a class="dropdown-item" href="#">March - June</a>
-                                                                                                <a class="dropdown-item" href="#">June - August</a>
-                                                                                                <a class="dropdown-item" href="#">August - November</a>
-                                                                                              </div>
-                                                                                            </div>
-                                                                                            <button class="btn btn-lg btn-outline-light text-primary rounded-0 border-0 d-none d-md-block" type="button"> View all </button>
+                                                                                  <div class="card">
+                                                                                    <div class="card-body">
+                                                                                      <p class="card-title">Sales Report</p>
+                                                                                      <p class="text-muted fw-light">The total number of sessions within the date range. It is the period time a user is actively engaged with your website, page or app, etc</p>
+                                                                                      <div id="sales-legend" class="chartjs-legend mt-4 mb-2"></div>
+                                                                                      <canvas id="sales-chart"></canvas>
+                                                                                    </div>
+                                                                                    <div class="card border-right-0 border-left-0 border-bottom-0">
+                                                                                      <div class="d-flex justify-content-center justify-content-md-end">
+                                                                                        <div class="dropdown flex-md-grow-1 flex-xl-grow-0">
+                                                                                          <button class="btn btn-lg btn-outline-dark dropdown-toggle rounded-0 border-top-0 border-bottom-0" type="button" id="dropdownMenuDate2" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                                                                                            Today
+                                                                                          </button>
+                                                                                          <div class="dropdown-menu dropdown-menu-right" aria-labelledby="dropdownMenuDate2">
+                                                                                            <a class="dropdown-item" href="#">January - March</a>
+                                                                                            <a class="dropdown-item" href="#">March - June</a>
+                                                                                            <a class="dropdown-item" href="#">June - August</a>
+                                                                                            <a class="dropdown-item" href="#">August - November</a>
                                                                                           </div>
                                                                                         </div>
+                                                                                        <button class="btn btn-lg btn-outline-light text-primary rounded-0 border-0 d-none d-md-block" type="button"> View all </button>
                                                                                       </div>
-                                                                                    </div> -->
+                                                                                    </div>
+                                                                                  </div>
+                                                                                </div> -->
         </div>
 
         <div class="row">
             <!-- <div class="col-md-12 grid-margin stretch-card">
-                                                                                    <div class="card position-relative">
-                                                                                      <div class="card-body">
-                                                                                        <p class="card-title">Detailed Reports</p>
-                                                                                        <div id="detailedReports" class="carousel slide detailed-report-carousel position-static pt-2" data-bs-ride="carousel">
-                                                                                          <div class="carousel-inner">
-                                                                                            <div class="carousel-item active">
-                                                                                              <div class="row">
-                                                                                                <div class="col-md-12 col-xl-3 d-flex flex-column justify-content-center">
-                                                                                                  <div class="ms-xl-4">
-                                                                                                    <h1>$34040</h1>
-                                                                                                    <h3 class="fw-light mb-xl-4">North America</h3>
-                                                                                                    <p class="text-muted mb-2 mb-xl-0">The total number of sessions within the date range. It is the period time a user is actively engaged with your website, page or app, etc</p>
-                                                                                                  </div>
-                                                                                                  </div>
-                                                                                                <div class="col-md-12 col-xl-9">
-                                                                                                  <div class="row">
-                                                                                                    <div class="col-md-6">
-                                                                                                      <div class="table-responsive mb-3 mb-md-0">
-                                                                                                        <table class="table table-borderless report-table">
-                                                                                                          <tr>
-                                                                                                            <td class="text-muted">Illinois</td>
-                                                                                                            <td class="w-100 px-0">
-                                                                                                              <div class="progress progress-md mx-4">
-                                                                                                                <div class="progress-bar bg-success" role="progressbar" style="width: 70%" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>
-                                                                                                              </div>
-                                                                                                            </td>
-                                                                                                            <td><h5 class="fw-bold mb-0">713</h5></td>
-                                                                                                          </tr>
-                                                                                                          <tr>
-                                                                                                            <td class="text-muted">Washington</td>
-                                                                                                            <td class="w-100 px-0">
-                                                                                                              <div class="progress progress-md mx-4">
-                                                                                                                <div class="progress-bar bg-warning" role="progressbar" style="width: 30%" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"></div>
-                                                                                                              </div>
-                                                                                                            </td>
-                                                                                                            <td><h5 class="fw-bold mb-0">583</h5></td>
-                                                                                                          </tr>
-                                                                                                          <tr>
-                                                                                                            <td class="text-muted">Mississippi</td>
-                                                                                                            <td class="w-100 px-0">
-                                                                                                              <div class="progress progress-md mx-4">
-                                                                                                                <div class="progress-bar bg-danger" role="progressbar" style="width: 95%" aria-valuenow="95" aria-valuemin="0" aria-valuemax="100"></div>
-                                                                                                              </div>
-                                                                                                            </td>
-                                                                                                            <td><h5 class="fw-bold mb-0">924</h5></td>
-                                                                                                          </tr>
-                                                                                                          <tr>
-                                                                                                            <td class="text-muted">California</td>
-                                                                                                            <td class="w-100 px-0">
-                                                                                                              <div class="progress progress-md mx-4">
-                                                                                                                <div class="progress-bar bg-primary" role="progressbar" style="width: 60%" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
-                                                                                                              </div>
-                                                                                                            </td>
-                                                                                                            <td><h5 class="fw-bold mb-0">664</h5></td>
-                                                                                                          </tr>
-                                                                                                          <tr>
-                                                                                                            <td class="text-muted">Maryland</td>
-                                                                                                            <td class="w-100 px-0">
-                                                                                                              <div class="progress progress-md mx-4">
-                                                                                                                <div class="progress-bar bg-success" role="progressbar" style="width: 40%" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100"></div>
-                                                                                                              </div>
-                                                                                                            </td>
-                                                                                                            <td><h5 class="fw-bold mb-0">560</h5></td>
-                                                                                                          </tr>
-                                                                                                          <tr>
-                                                                                                            <td class="text-muted">Alaska</td>
-                                                                                                            <td class="w-100 px-0">
-                                                                                                              <div class="progress progress-md mx-4">
-                                                                                                                <div class="progress-bar bg-danger" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
-                                                                                                              </div>
-                                                                                                            </td>
-                                                                                                            <td><h5 class="fw-bold mb-0">793</h5></td>
-                                                                                                          </tr>
-                                                                                                        </table>
-                                                                                                      </div>
-                                                                                                    </div>
-                                                                                                    <div class="col-md-6 mt-3">
-                                                                                                      <canvas id="north-america-chart"></canvas>
-                                                                                                      <div id="north-america-legend"></div>
-                                                                                                    </div>
-                                                                                                  </div>
-                                                                                                </div>
+                                                                                <div class="card position-relative">
+                                                                                  <div class="card-body">
+                                                                                    <p class="card-title">Detailed Reports</p>
+                                                                                    <div id="detailedReports" class="carousel slide detailed-report-carousel position-static pt-2" data-bs-ride="carousel">
+                                                                                      <div class="carousel-inner">
+                                                                                        <div class="carousel-item active">
+                                                                                          <div class="row">
+                                                                                            <div class="col-md-12 col-xl-3 d-flex flex-column justify-content-center">
+                                                                                              <div class="ms-xl-4">
+                                                                                                <h1>$34040</h1>
+                                                                                                <h3 class="fw-light mb-xl-4">North America</h3>
+                                                                                                <p class="text-muted mb-2 mb-xl-0">The total number of sessions within the date range. It is the period time a user is actively engaged with your website, page or app, etc</p>
                                                                                               </div>
-                                                                                            </div>
-                                                                                            <div class="carousel-item">
+                                                                                              </div>
+                                                                                            <div class="col-md-12 col-xl-9">
                                                                                               <div class="row">
-                                                                                                <div class="col-md-12 col-xl-3 d-flex flex-column justify-content-center">
-                                                                                                  <div class="ms-xl-4">
-                                                                                                    <h1>$61321</h1>
-                                                                                                    <h3 class="fw-light mb-xl-4">South America</h3>
-                                                                                                    <p class="text-muted mb-2 mb-xl-0">It is the period time a user is actively engaged with your website, page or app, etc. The total number of sessions within the date range. </p>
+                                                                                                <div class="col-md-6">
+                                                                                                  <div class="table-responsive mb-3 mb-md-0">
+                                                                                                    <table class="table table-borderless report-table">
+                                                                                                      <tr>
+                                                                                                        <td class="text-muted">Illinois</td>
+                                                                                                        <td class="w-100 px-0">
+                                                                                                          <div class="progress progress-md mx-4">
+                                                                                                            <div class="progress-bar bg-success" role="progressbar" style="width: 70%" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>
+                                                                                                          </div>
+                                                                                                        </td>
+                                                                                                        <td><h5 class="fw-bold mb-0">713</h5></td>
+                                                                                                      </tr>
+                                                                                                      <tr>
+                                                                                                        <td class="text-muted">Washington</td>
+                                                                                                        <td class="w-100 px-0">
+                                                                                                          <div class="progress progress-md mx-4">
+                                                                                                            <div class="progress-bar bg-warning" role="progressbar" style="width: 30%" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"></div>
+                                                                                                          </div>
+                                                                                                        </td>
+                                                                                                        <td><h5 class="fw-bold mb-0">583</h5></td>
+                                                                                                      </tr>
+                                                                                                      <tr>
+                                                                                                        <td class="text-muted">Mississippi</td>
+                                                                                                        <td class="w-100 px-0">
+                                                                                                          <div class="progress progress-md mx-4">
+                                                                                                            <div class="progress-bar bg-danger" role="progressbar" style="width: 95%" aria-valuenow="95" aria-valuemin="0" aria-valuemax="100"></div>
+                                                                                                          </div>
+                                                                                                        </td>
+                                                                                                        <td><h5 class="fw-bold mb-0">924</h5></td>
+                                                                                                      </tr>
+                                                                                                      <tr>
+                                                                                                        <td class="text-muted">California</td>
+                                                                                                        <td class="w-100 px-0">
+                                                                                                          <div class="progress progress-md mx-4">
+                                                                                                            <div class="progress-bar bg-primary" role="progressbar" style="width: 60%" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
+                                                                                                          </div>
+                                                                                                        </td>
+                                                                                                        <td><h5 class="fw-bold mb-0">664</h5></td>
+                                                                                                      </tr>
+                                                                                                      <tr>
+                                                                                                        <td class="text-muted">Maryland</td>
+                                                                                                        <td class="w-100 px-0">
+                                                                                                          <div class="progress progress-md mx-4">
+                                                                                                            <div class="progress-bar bg-success" role="progressbar" style="width: 40%" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100"></div>
+                                                                                                          </div>
+                                                                                                        </td>
+                                                                                                        <td><h5 class="fw-bold mb-0">560</h5></td>
+                                                                                                      </tr>
+                                                                                                      <tr>
+                                                                                                        <td class="text-muted">Alaska</td>
+                                                                                                        <td class="w-100 px-0">
+                                                                                                          <div class="progress progress-md mx-4">
+                                                                                                            <div class="progress-bar bg-danger" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+                                                                                                          </div>
+                                                                                                        </td>
+                                                                                                        <td><h5 class="fw-bold mb-0">793</h5></td>
+                                                                                                      </tr>
+                                                                                                    </table>
                                                                                                   </div>
                                                                                                 </div>
-                                                                                                <div class="col-md-12 col-xl-9">
-                                                                                                  <div class="row">
-                                                                                                    <div class="col-md-6">
-                                                                                                      <div class="table-responsive mb-3 mb-md-0">
-                                                                                                        <table class="table table-borderless report-table">
-                                                                                                          <tr>
-                                                                                                            <td class="text-muted">Brazil</td>
-                                                                                                            <td class="w-100 px-0">
-                                                                                                              <div class="progress progress-md mx-4">
-                                                                                                                <div class="progress-bar bg-success" role="progressbar" style="width: 70%" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>
-                                                                                                              </div>
-                                                                                                            </td>
-                                                                                                            <td><h5 class="fw-bold mb-0">613</h5></td>
-                                                                                                          </tr>
-                                                                                                          <tr>
-                                                                                                            <td class="text-muted">Argentina</td>
-                                                                                                            <td class="w-100 px-0">
-                                                                                                              <div class="progress progress-md mx-4">
-                                                                                                                <div class="progress-bar bg-warning" role="progressbar" style="width: 30%" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"></div>
-                                                                                                              </div>
-                                                                                                            </td>
-                                                                                                            <td><h5 class="fw-bold mb-0">483</h5></td>
-                                                                                                          </tr>
-                                                                                                          <tr>
-                                                                                                            <td class="text-muted">Peru</td>
-                                                                                                            <td class="w-100 px-0">
-                                                                                                              <div class="progress progress-md mx-4">
-                                                                                                                <div class="progress-bar bg-danger" role="progressbar" style="width: 95%" aria-valuenow="95" aria-valuemin="0" aria-valuemax="100"></div>
-                                                                                                              </div>
-                                                                                                            </td>
-                                                                                                            <td><h5 class="fw-bold mb-0">824</h5></td>
-                                                                                                          </tr>
-                                                                                                          <tr>
-                                                                                                            <td class="text-muted">Chile</td>
-                                                                                                            <td class="w-100 px-0">
-                                                                                                              <div class="progress progress-md mx-4">
-                                                                                                                <div class="progress-bar bg-primary" role="progressbar" style="width: 60%" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
-                                                                                                              </div>
-                                                                                                            </td>
-                                                                                                            <td><h5 class="fw-bold mb-0">564</h5></td>
-                                                                                                          </tr>
-                                                                                                          <tr>
-                                                                                                            <td class="text-muted">Colombia</td>
-                                                                                                            <td class="w-100 px-0">
-                                                                                                              <div class="progress progress-md mx-4">
-                                                                                                                <div class="progress-bar bg-success" role="progressbar" style="width: 40%" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100"></div>
-                                                                                                              </div>
-                                                                                                            </td>
-                                                                                                            <td><h5 class="fw-bold mb-0">460</h5></td>
-                                                                                                          </tr>
-                                                                                                          <tr>
-                                                                                                            <td class="text-muted">Uruguay</td>
-                                                                                                            <td class="w-100 px-0">
-                                                                                                              <div class="progress progress-md mx-4">
-                                                                                                                <div class="progress-bar bg-danger" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
-                                                                                                              </div>
-                                                                                                            </td>
-                                                                                                            <td><h5 class="fw-bold mb-0">693</h5></td>
-                                                                                                          </tr>
-                                                                                                        </table>
-                                                                                                      </div>
-                                                                                                    </div>
-                                                                                                    <div class="col-md-6 mt-3">
-                                                                                                      <canvas id="south-america-chart"></canvas>
-                                                                                                      <div id="south-america-legend"></div>
-                                                                                                    </div>
-                                                                                                  </div>
+                                                                                                <div class="col-md-6 mt-3">
+                                                                                                  <canvas id="north-america-chart"></canvas>
+                                                                                                  <div id="north-america-legend"></div>
                                                                                                 </div>
                                                                                               </div>
                                                                                             </div>
                                                                                           </div>
-                                                                                          <a class="carousel-control-prev" href="#detailedReports" role="button" data-bs-slide="prev">
-                                                                                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                                                                          </a>
-                                                                                          <a class="carousel-control-next" href="#detailedReports" role="button" data-bs-slide="next">
-                                                                                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                                                                                          </a>
+                                                                                        </div>
+                                                                                        <div class="carousel-item">
+                                                                                          <div class="row">
+                                                                                            <div class="col-md-12 col-xl-3 d-flex flex-column justify-content-center">
+                                                                                              <div class="ms-xl-4">
+                                                                                                <h1>$61321</h1>
+                                                                                                <h3 class="fw-light mb-xl-4">South America</h3>
+                                                                                                <p class="text-muted mb-2 mb-xl-0">It is the period time a user is actively engaged with your website, page or app, etc. The total number of sessions within the date range. </p>
+                                                                                              </div>
+                                                                                            </div>
+                                                                                            <div class="col-md-12 col-xl-9">
+                                                                                              <div class="row">
+                                                                                                <div class="col-md-6">
+                                                                                                  <div class="table-responsive mb-3 mb-md-0">
+                                                                                                    <table class="table table-borderless report-table">
+                                                                                                      <tr>
+                                                                                                        <td class="text-muted">Brazil</td>
+                                                                                                        <td class="w-100 px-0">
+                                                                                                          <div class="progress progress-md mx-4">
+                                                                                                            <div class="progress-bar bg-success" role="progressbar" style="width: 70%" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100"></div>
+                                                                                                          </div>
+                                                                                                        </td>
+                                                                                                        <td><h5 class="fw-bold mb-0">613</h5></td>
+                                                                                                      </tr>
+                                                                                                      <tr>
+                                                                                                        <td class="text-muted">Argentina</td>
+                                                                                                        <td class="w-100 px-0">
+                                                                                                          <div class="progress progress-md mx-4">
+                                                                                                            <div class="progress-bar bg-warning" role="progressbar" style="width: 30%" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"></div>
+                                                                                                          </div>
+                                                                                                        </td>
+                                                                                                        <td><h5 class="fw-bold mb-0">483</h5></td>
+                                                                                                      </tr>
+                                                                                                      <tr>
+                                                                                                        <td class="text-muted">Peru</td>
+                                                                                                        <td class="w-100 px-0">
+                                                                                                          <div class="progress progress-md mx-4">
+                                                                                                            <div class="progress-bar bg-danger" role="progressbar" style="width: 95%" aria-valuenow="95" aria-valuemin="0" aria-valuemax="100"></div>
+                                                                                                          </div>
+                                                                                                        </td>
+                                                                                                        <td><h5 class="fw-bold mb-0">824</h5></td>
+                                                                                                      </tr>
+                                                                                                      <tr>
+                                                                                                        <td class="text-muted">Chile</td>
+                                                                                                        <td class="w-100 px-0">
+                                                                                                          <div class="progress progress-md mx-4">
+                                                                                                            <div class="progress-bar bg-primary" role="progressbar" style="width: 60%" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
+                                                                                                          </div>
+                                                                                                        </td>
+                                                                                                        <td><h5 class="fw-bold mb-0">564</h5></td>
+                                                                                                      </tr>
+                                                                                                      <tr>
+                                                                                                        <td class="text-muted">Colombia</td>
+                                                                                                        <td class="w-100 px-0">
+                                                                                                          <div class="progress progress-md mx-4">
+                                                                                                            <div class="progress-bar bg-success" role="progressbar" style="width: 40%" aria-valuenow="40" aria-valuemin="0" aria-valuemax="100"></div>
+                                                                                                          </div>
+                                                                                                        </td>
+                                                                                                        <td><h5 class="fw-bold mb-0">460</h5></td>
+                                                                                                      </tr>
+                                                                                                      <tr>
+                                                                                                        <td class="text-muted">Uruguay</td>
+                                                                                                        <td class="w-100 px-0">
+                                                                                                          <div class="progress progress-md mx-4">
+                                                                                                            <div class="progress-bar bg-danger" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+                                                                                                          </div>
+                                                                                                        </td>
+                                                                                                        <td><h5 class="fw-bold mb-0">693</h5></td>
+                                                                                                      </tr>
+                                                                                                    </table>
+                                                                                                  </div>
+                                                                                                </div>
+                                                                                                <div class="col-md-6 mt-3">
+                                                                                                  <canvas id="south-america-chart"></canvas>
+                                                                                                  <div id="south-america-legend"></div>
+                                                                                                </div>
+                                                                                              </div>
+                                                                                            </div>
+                                                                                          </div>
                                                                                         </div>
                                                                                       </div>
+                                                                                      <a class="carousel-control-prev" href="#detailedReports" role="button" data-bs-slide="prev">
+                                                                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                                                                      </a>
+                                                                                      <a class="carousel-control-next" href="#detailedReports" role="button" data-bs-slide="next">
+                                                                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                                                                      </a>
                                                                                     </div>
-                                                                                  </div> -->
+                                                                                  </div>
+                                                                                </div>
+                                                                              </div> -->
         </div>
 
     </div>

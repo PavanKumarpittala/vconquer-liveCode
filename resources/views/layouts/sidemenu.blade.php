@@ -45,8 +45,8 @@
 
         @if (Auth::user()->role != 6)
             <li
-                class="nav-item {{ Request::is('quotations_list', 'new-quotation', 'quotation/*', 'edit-quotation/*') ? 'active' : '' }}">
-                <a class="nav-link" href="{{ url('quotations_list') }}">
+                class="nav-item {{ Request::is('quotations', 'new-quotation', 'quotation/*', 'edit-quotation/*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ url('quotations') }}">
                     <i class="ti-layers-alt menu-icon"></i>
                     <span class="menu-title">Quotations</span>
                 </a>
@@ -55,10 +55,20 @@
 
         @if (Auth::user()->role != 6)
             <li
-                class="nav-item {{ Request::is('saleorders_list', 'new-saleorder', 'saleorder/*', 'edit-saleorder/*') ? 'active' : '' }}">
-                <a class="nav-link" href="{{ url('saleorders_list') }}">
+                class="nav-item {{ Request::is('saleorders', 'new-saleorder', 'saleorder/*', 'edit-saleorder/*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ url('saleorders') }}">
                     <i class="ti-layers-alt menu-icon"></i>
                     <span class="menu-title">Sales Orders</span>
+                </a>
+            </li>
+        @endif
+
+        @if (in_array(Auth::user()->role, [1, 2, 3, 4, 5]))
+            <li
+                class="nav-item {{ Request::is('price-requests', 'new-price-request', 'price-request/*') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ url('price-requests') }}">
+                    <i class="ti-write menu-icon"></i>
+                    <span class="menu-title">Price Request</span>
                 </a>
             </li>
         @endif

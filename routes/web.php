@@ -27,13 +27,8 @@ use App\Http\Controllers\SapConsolidatedReportController;
 use App\Http\Controllers\OutstandinghierarchyController;
 use App\Http\Controllers\SalesCtHierarchyReportController;
 use App\Http\Controllers\CheckinController;
-use App\Http\Controllers\CustomerAllocatedStockController;
-use App\Models\SapCustomer;
-use App\Http\Controllers\CustomerAuthController;
-use App\Http\Controllers\CustomerOrderController;
-use App\Http\Controllers\CustomerWarrantyController;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\PriceRequestController;
+
 
 
 /*
@@ -60,37 +55,6 @@ Route::get('/clear-cache', function () {
 Route::get('symkey', [GSTINAPIController::class, 'DecryptBySymmetricKeyNew']);
 
 Auth::routes();
-
-// Route::get('/test-customer', function () {
-//     return SapCustomer::first();
-// });
-
-
-Route::prefix('customer')->group(function () {
-
-    // Show login page
-    Route::get('/login', [CustomerAuthController::class, 'showLogin'])
-        ->name('customer.login');
-    // Handle login submit
-    Route::post('/login', [CustomerAuthController::class, 'login'])
-        ->name('customer.login.submit');
-    // Logout
-    Route::post('/logout', [CustomerAuthController::class, 'logout'])
-        ->name('customer.logout');
-    // Protected routes
-    Route::middleware('customer.auth')->group(function () {
-        Route::get('/dashboard', [CustomerAuthController::class, 'customerDashboard'])->name('customer.dashboard');
-
-        Route::get('/customer-allocated-stock', [CustomerAllocatedStockController::class, 'index'])
-            ->name('customer.allocated-stock');
-
-        Route::get('/customer-orders', [CustomerOrderController::class, 'index'])->name('customer.orders');
-
-        Route::get('/customer-warranty', [CustomerWarrantyController::class, 'index'])
-            ->name('customer.warranty');
-    });
-});
-
 
 Route::get('/home', 'App\Http\Controllers\HomeController@index');
 Route::get('/', 'App\Http\Controllers\HomeController@index')->name('home');
@@ -199,10 +163,10 @@ Route::middleware('auth')->group(function () {
     Route::get('get-cust-addrs-contacts/{webId}', [QuotationController::class, 'getCustomerAddressesAndContacts']);
     Route::get('item-search/{type?}', [QuotationController::class, 'getItemSearch']);
     Route::get('get-item/{itemId}', [QuotationController::class, 'getItem']);
-    Route::get('get-item-price/{itemId}/{custId}', [QuotationController::class, 'getQuotationItemWithPrice']);
+    Route::get('get-quotationitem-price/{itemId}/{custId}', [QuotationController::class, 'getQuotationItemWithPrice']);
     Route::post('store-quotation', [QuotationController::class, 'storeQuotation']);
     Route::post('update-quotation', [QuotationController::class, 'updateQuotation']);
-    Route::get('quotations_list', [QuotationController::class, 'index']);
+    Route::get('quotations', [QuotationController::class, 'index']);
     Route::get('quotations-json', [QuotationController::class, 'getQuotationsJson']);
     Route::get('quotation/{id}', [QuotationController::class, 'getQuotation']);
     Route::get('edit-quotation/{id}', [QuotationController::class, 'editQuotation']);
@@ -226,7 +190,7 @@ Route::middleware('auth')->group(function () {
     Route::get('edit-opportunity/{id}', [OpportunityController::class, 'editOpportunity']);
     Route::post('update-opportunity', [OpportunityController::class, 'updateOpportunity']);
     Route::get('get-item-price/{itemId}/{custId}', [OpportunityController::class, 'getItemWithPrice']);
-    Route::get('saleorders_list', [SaleOrderController::class, 'index']);
+    Route::get('saleorders', [SaleOrderController::class, 'index']);
     Route::get('saleorders-json', [SaleOrderController::class, 'getSaleOrdersJson']);
     Route::get('new-sale-order/{quotationId}', [SaleOrderController::class, 'newSaleOrder']);
     //---22-11-2024---------------------
@@ -307,7 +271,7 @@ Route::middleware('auth')->group(function () {
     Route::get('hierarcchy_tree_display', [OutstandinghierarchyController::class, 'HierarchyDisplay']);
 
     //------------------17-04-2025-----------------------------------
-    Route::get('outstanding-hierarchy', [SalesCtHierarchyReportController::class, 'OutstandingHierarchy']);
+    // Note: outstanding-hierarchy is registered above via OutstandinghierarchyController
     Route::get('sales_hierarcchy_tree_display', [SalesCtHierarchyReportController::class, 'SalesHierarchyDisplay']);
     //------------------07-05-2025-----------------------------------
     Route::post('/fetch-monthly-sales-hierarchy', [SalesCtHierarchyReportController::class, 'fetchMonthlySalesHierarchy']);
@@ -344,6 +308,20 @@ Route::middleware('auth')->group(function () {
     Route::get('call-attendance/search-customers', [App\Http\Controllers\CallAttendanceController::class, 'searchCustomers'])->name('call-attendance.search-customers');
     Route::get('call-attendance/customer-address/{id}', [App\Http\Controllers\CallAttendanceController::class, 'getCustomerAddress'])->name('call-attendance.customer-address');
     Route::post('call-attendance/store', [App\Http\Controllers\CallAttendanceController::class, 'store'])->name('call-attendance.store');
+
+    //----------------------------11-08-2026 Price Request---------------
+    Route::get('price-requests', [PriceRequestController::class, 'index']);
+    Route::get('price-requests-json', [PriceRequestController::class, 'getJson']);
+    Route::get('new-price-request', [PriceRequestController::class, 'create']);
+    Route::post('store-price-request', [PriceRequestController::class, 'store']);
+    Route::get('price-request/{id}', [PriceRequestController::class, 'show']);
+    Route::get('price-request-item-search', [PriceRequestController::class, 'searchItems']);
+
+    //------------------13-06-2026-----------
+    Route::post('/quotation-inactive/{id}', [QuotationController::class, 'inactiveQuotation'])->name('quotation-inactive');
+    Route::post('/opportunity-inactive/{id}', [OpportunityController::class, 'inactiveOpportunity'])->name('opportunity-inactive');
+
+    
 });
 
 Route::view('blank', 'blank');
@@ -377,6 +355,7 @@ Route::get('update-customer-category', [ExcelImportController::class, 'updateCus
 Route::get('update-customer-subcategory', [ExcelImportController::class, 'updateCustomerSubcategory']);
 
 Route::get('update-cust-cat-subcat', [ExcelImportController::class, 'updateCatSubCatsExcel']);
+
 
 Route::get('update-salesemp-manager', [SalesEmployeeController::class, 'updateSalesManager']);
 

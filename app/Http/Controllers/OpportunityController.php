@@ -65,11 +65,19 @@ class OpportunityController extends Controller
                     $role_id = $user->role;
                     $user_id = $user->id;
 
+                    // echo "<pre>";
+                    // print_r($user_id);
+                    // exit;
+
                     if ($role_id == 5 || $role_id == 4) {
 
                         $users = DB::table('user_assigned')
                             ->where('user', $user_id)
                             ->first();
+
+                        // echo "<pre>";
+                        // print_r($users);
+                        // exit;
 
                         if (!empty($users) && !empty($users->assigned_user)) {
                             $parts = explode(',', $users->assigned_user);
@@ -88,11 +96,11 @@ class OpportunityController extends Controller
                         if (!empty($assigned) && !empty($assigned->assigned_user)) {
                             $parts = explode(',', $assigned->assigned_user);
                             array_push($parts, $user_id);
-                            $query->whereIn('q.solution_architect_name', $parts);
+                            $query->whereIn('q.user_id', $parts);
                         } else {
-                            $query->where('q.solution_architect_name', $user_id);
+                            $query->where('q.user_id', $user_id);
                         }
-                    } elseif ($role_id == 1 || $role_id == 6) {
+                    } elseif ($role_id == 1 || $role_id == 6 || $role_id == 8) {
                         // Admin – no filter
                     } else {
 
@@ -109,7 +117,6 @@ class OpportunityController extends Controller
                         }
                     }
                 }
-
 
 
                 if ($data['status'] != '') {
@@ -441,271 +448,6 @@ class OpportunityController extends Controller
 
         return response()->json(array('success' => 1, 'message' => 'Quotation Details Updated.'));
     }
-
-    // public function storeOpportunity(Request $request)
-    // {
-
-    //     // Need to do Calculations.
-    //     try {
-    //         $now = now()->format('Y-m-d H:i:s');
-    //         $userId = auth()->id();
-
-    //         $latestCheckin = DB::table('checkins')
-    //             ->where('user_id', $userId)
-    //             ->where('check_status', 1)
-    //             ->orderByDesc('id')
-    //             ->first();
-
-    //         if (!$latestCheckin || $latestCheckin->check_status == 0) {
-
-    //             Log::warning('❌ No active check-in found before saving opportunity', [
-    //                 'user_id' => $userId,
-    //                 'check_status' => $latestCheckin->check_status ?? 'none',
-    //                 'time' => $now
-    //             ]);
-
-    //             return response()->json([
-    //                 'success' => 0,
-    //                 'message' => '❌ No active check-in found. Please perform check-in before saving opportunity.'
-    //             ]);
-    //         }
-    //         // Start the transaction
-    //         DB::beginTransaction();
-
-    //         $imageUrl = null;
-
-    //         if ($request->hasFile('attachements')) {
-    //             $file = $request->file('attachements');
-    //             $originalFileName = $file->getClientOriginalName();
-    //             $fileName = uniqid() . '_' . time() . '_' . str_replace(" ", "", $originalFileName);
-    //             $folderStore = 'attachements';
-
-    //             $file->move(public_path($folderStore), $fileName);
-    //             $imageUrl = url($folderStore . "/" . $fileName);
-    //         }
-    //         //----------22-05-2025----------
-    //         if ($request->solution_architect_name === 'add_new') {
-
-    //             $solution_architect_name = $request->define_new;
-
-    //             $solution_architect_id = DB::table('solution_architect_name')->insertGetId([
-    //                 'name' => $solution_architect_name,
-    //                 'status' => 1,
-    //             ]);
-    //         } else {
-
-    //             $solution_architect_id = $request->solution_architect_name;
-    //         }
-    //         //
-    //         [$opportunityPrefixNo, $opportunityNo] = $this->getOpportunityPrefixNo();
-    //         // Insert the quotation data
-    //         $quotationId = DB::table('opportunities')->insertGetId([
-    //             'customer_webid' => $request->customer_id,
-    //             'customer_code' => $request->customer_code,
-    //             'customer_commonname' => $request->customer_commonname,
-    //             'address_id' => $request->address,
-    //             'status_id' => 1,
-    //             'payment_term' => $request->payment_term ?? null,
-    //             'address_shipto' => $request->address_shipto ?? null,
-    //             'sales_emp_name' => $request->sales_emp_name ?? null,
-    //             'bill_from' => $request->bill_from ?? null,
-    //             'ship_from' => $request->ship_from ?? null,
-    //             'validity' => $request->valid_till ?? null,
-    //             'opportunity_name' => $request->opportunity_name ?? null,
-    //             'opportunity_type' => $request->opportunity_type ?? null,
-    //             'opportunity_renewal' => $request->opportunity_type == 'Renewal' ? $request->oppo_renewal_type : null,
-    //             'opportunity_subtype' => $request->oppo_sub_type ?? null,
-    //             'other_term_condition' => $request->other_term_condition ?? null,
-    //             'opportunity_no_prefix' => $opportunityPrefixNo,
-    //             'opportunity_no' => $opportunityNo,
-    //             'freight' => $request->freight_charges,
-    //             'attachements' => $imageUrl,
-    //             'user_id' => Auth::user()->id,
-    //             'opprty_status' => 0,
-    //             'expected_closing_date' => $request->expected_closing_date,
-    //             'terms_list' => $request->terms_list,
-    //             //----------22-05-2025----------
-    //             'oem_list' => $request->oem_list,
-    //             'solution_architect_name' => $solution_architect_id,
-    //         ]);
-
-    //         Log::info(json_encode($request->all()));
-    //         // Insert the items data
-    //         $i = 0;
-    //         $total_quantity = 0;
-    //         $total_after_disc = 0;
-    //         $total_tax_value = 0;
-    //         $total_amount = 0;
-
-    //         // foreach ($request['row_item_no'] as $row) {
-    //         //     if (empty($request['row_item_no'][$i])) {
-    //         //         $i++;
-    //         //         continue;
-    //         //     }
-    //         //     $itemInfo = DB::table('items')->where('id',$request['row_item_id'][$i])->first();
-
-    //         //     $price = $request['row_item_price'][$i];
-    //         //     $quantity = $request['row_item_qty'][$i];
-    //         //     $disc_percent = $request['row_item_disc_percent'][$i];
-    //         //     $disc_value  = $price * $disc_percent / 100;
-    //         //     $price_af_disc = $price -  $disc_value;
-    //         //     $price_total_af_disc = round($quantity * $price_af_disc);
-    //         //     $gst_rate = $itemInfo->gst_rate;
-    //         //     $gst_value = round($price_total_af_disc *  $gst_rate / 100);
-    //         //     $subtotal =  $price_total_af_disc + $gst_value;
-
-    //         //     $total_quantity += $quantity;
-    //         //     $total_after_disc += $price_total_af_disc;
-    //         //     $total_tax_value += $gst_value;
-    //         //     $total_amount += $subtotal;
-
-    //         //     DB::table('opportunity_items')->insert([
-    //         //         'opportunity_id' => $quotationId,
-    //         //         'item_id' =>  $itemInfo->id,
-    //         //         'item_no' =>  $itemInfo->item_no,
-    //         //         'item_desc' =>  $itemInfo->item_desc,
-    //         //         'quantity' => $request['row_item_qty'][$i],
-    //         //         'uom_code' =>  $itemInfo->uom_code,
-    //         //         'price' => $price,
-    //         //         'disc_percent' =>  $disc_percent,
-    //         //         'disc_value' =>  $disc_value,
-    //         //         'price_af_disc' => $price_af_disc,
-    //         //         'price_total_af_disc' => $price_total_af_disc,
-    //         //         'gst_rate' =>  $gst_rate,
-    //         //         'gst_value' =>  $gst_value,
-    //         //         'subtotal' => $subtotal
-    //         //     ]);
-
-    //         //     $i++;
-    //         // }
-
-    //         foreach ($request['row_item_no'] as $i => $rowItemNo) {
-
-    //             if (empty($rowItemNo) || !isset($request['row_item_no'][$i])) {
-    //                 continue;
-    //             }
-
-    //             $rowItemId = $request['row_item_id'][$i] ?? null;
-    //             $rowItemDesc = $request['row_item_desc'][$i] ?? null;
-    //             $rowGstRate = $request['row_item_gst_rate'][$i] ?? 18;
-
-    //             if (empty($rowItemId)) {
-    //                 // Fetch the last inserted ID from the items table
-    //                 $lastItem = DB::table('items')->orderBy('id', 'desc')->first();
-
-    //                 if ($lastItem) {
-    //                     $lastSeries = (int)$lastItem->id;
-    //                     $newSeries = sprintf($lastSeries + 1);
-    //                     // Log::info("Last item ID found: {$lastItem->id}, new series: $newSeries.");
-    //                 } else {
-    //                     $newSeries = 1;
-    //                     // Log::info("No existing items found. Starting new series: $newSeries.");
-    //                 }
-
-    //                 $rowItemId = $newSeries;
-    //                 // Generate the new ID
-    //                 // Insert the new item into the items table
-    //                 DB::table('items')->insert([
-    //                     'id' => $rowItemId,
-    //                     'item_no' => $rowItemNo,
-    //                     'item_desc' => $rowItemDesc,
-    //                     'gst_rate' => $rowGstRate,
-    //                     'uom_code' => 'PCS',
-    //                 ]);
-
-    //                 // Log::info("Inserted new item into items table:", [
-    //                 //     'id' => $rowItemId,
-    //                 //     'item_no' => $rowItemNo,
-    //                 //     'item_desc' => $rowItemDesc,
-    //                 //     'gst_rate' => $rowGstRate,
-    //                 // ]);
-    //             }
-
-    //             // Fetch the item details (this ensures existing or newly added item is fetched)
-    //             $itemInfo = DB::table('items')->where('id', $rowItemId)->first();
-
-    //             $itemData = [
-    //                 'id' => $itemInfo->id,
-    //                 'item_no' => $itemInfo->item_no,
-    //                 'item_desc' => $itemInfo->item_desc,
-    //                 'gst_rate' => $itemInfo->gst_rate ?? 18,
-    //                 'uom_code' => $itemInfo->uom_code ?? 'null',
-    //             ];
-
-    //             $price = $request['row_item_price'][$i];
-    //             $quantity = $request['row_item_qty'][$i];
-    //             $discPercent = $request['row_item_disc_percent'][$i];
-    //             $discValue = $price * $discPercent / 100;
-    //             $priceAfDisc = $price - $discValue;
-    //             $price_total_af_disc = round($quantity * $priceAfDisc);
-    //             $gstRate = $itemData['gst_rate'];
-    //             $gst_value = round($price_total_af_disc * $gstRate / 100);
-    //             $subtotal = $price_total_af_disc + $gst_value;
-
-    //             // Calculate totals
-    //             $total_quantity += $quantity;
-    //             $total_after_disc += $price_total_af_disc;
-    //             $total_tax_value += $gst_value;
-    //             $total_amount += $subtotal;
-
-    //             // Insert data into opportunity_items table
-    //             DB::table('opportunity_items')->insert([
-    //                 'opportunity_id' => $quotationId,
-    //                 'item_id' => $itemData['id'],
-    //                 'item_no' => $itemData['item_no'],
-    //                 'item_desc' => $itemData['item_desc'],
-    //                 'uom_code' => $itemData['uom_code'],
-    //                 'quantity' => $quantity,
-    //                 'price' => $price,
-    //                 'disc_percent' => $discPercent,
-    //                 'disc_value' => $discValue,
-    //                 'price_af_disc' => $priceAfDisc,
-    //                 'price_total_af_disc' => $price_total_af_disc,
-    //                 'gst_rate' => $gstRate,
-    //                 'gst_value' => $gst_value,
-    //                 'subtotal' => $subtotal,
-    //             ]);
-    //         }
-
-    //         $update =  DB::table('opportunities')->where('id', $quotationId)->update([
-    //             'total_quantity' => $total_quantity,
-    //             'total_after_disc' => $total_after_disc,
-    //             'total_tax_value' => $total_tax_value,
-    //             'total_amount' => $total_amount
-    //         ]);
-
-    //         DB::table('checkins')
-    //             ->where('id', $latestCheckin->id)
-    //             ->where('user_id', $userId)
-    //             ->where('check_status', 1)
-    //             ->update([
-    //                 'checkout_time'   => $now,
-    //                 'latitude'        => $request->checkout_latitude,
-    //                 'longitude'       => $request->checkout_longitude,
-    //                 'customer_code'   => $request->customer_code,
-    //                 'customer_name'   => $request->customer_commonname,
-    //                 'opportunity_id'  => $quotationId,
-    //                 'check_status'    => 0, // mark as checked out
-    //             ]);
-
-    //         DB::commit();
-
-    //         Log::info('✅ Opportunity and checkout updated successfully', [
-    //             'user_id'        => $userId,
-    //             'checkin_id'     => $latestCheckin->id,
-    //             'opportunity_id' => $quotationId,
-    //             'time'           => $now
-    //         ]);
-    //         // Generate Quotation.
-    //         // $this->generatePDF($quotationId);
-    //         return response()->json(['success' => 1, 'message' => 'Opportunity stored successfully.']);
-    //     } catch (\Exception $e) {
-    //         // Rollback the transaction if something went wrong
-    //         DB::rollBack();
-    //         Log::error('Error storing quotation, Try Again' . $e->getMessage());
-    //         return response()->json(['success' => 0, 'message' => 'Error storing quotation, Try Again']);
-    //     }
-    // }
 
     public function storeOpportunity(Request $request)
     {
@@ -1368,5 +1110,53 @@ class OpportunityController extends Controller
             'success' => 1,
             'message' => 'Sales Employee Updated.'
         ]);
+    }
+
+    //---------------------13-06-2026--------------
+    public function inactiveOpportunity($id, Request $request)
+    {
+        try {
+            DB::beginTransaction();
+
+            $status = $request->status;
+
+            $quotation = DB::table('opportunities')
+                ->where('id', $id)
+                ->first();
+
+            if (!$quotation) {
+                throw new Exception('Quotation not found.');
+            }
+
+            DB::table('opportunities')
+                ->where('id', $id)
+                ->update([
+                    'opprty_status' =>  $status,
+                    'inactivated_by' => Auth::id(),
+                    'inactivated_at' => now()
+                ]);
+
+            DB::commit();
+
+            if ($status == 2) {
+                $message = 'Opportunity inactivated successfully.';
+            } elseif ($status == 3) {
+                $message = 'Opportunity activated successfully.';
+            }
+
+
+            return response()->json([
+                'status' => true,
+                'message' =>  $message
+            ]);
+        } catch (Exception $e) {
+
+            DB::rollBack();
+
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 }

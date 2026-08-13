@@ -80,7 +80,7 @@ class QuotationController extends Controller
                     $user_id = $user->id;
 
                     // Admin roles → no restriction
-                    if ($role_id == 1 || $role_id == 6) {
+                    if ($role_id == 1 || $role_id == 6 || $role_id == 8) {
                     } elseif ($role_id == 5 || $role_id == 4) {
 
                         $users = DB::table('user_assigned')
@@ -203,7 +203,7 @@ class QuotationController extends Controller
         $name =  Auth::user()->name;
 
         $user = Auth::user();
-        if ($role_id = Auth::user()->role == 1 || $role_id = Auth::user()->role == 6) {
+        if ($role_id = Auth::user()->role == 1 || $role_id = Auth::user()->role == 6 || $role_id = Auth::user()->role == 8) {
 
             $saleEmpNames = DB::table('users')
                 ->select('name', 'id')
@@ -337,6 +337,14 @@ class QuotationController extends Controller
             // ->orderBy('sap_customer_contacts.e_mail_l', 'desc')
             ->get();
 
+        // $salesEmpUserName = null;
+
+        // if ($customer && $customer->sales_emp_name) {
+        //     $salesEmpUserName = DB::table('users')
+        //         ->where('id', $customer->sales_emp_name)
+        //         ->value('name');
+        // }
+
         $result = [
             'addresses' => $addresses,
             'addresses_shipto' => $addresses_shipto,
@@ -346,6 +354,7 @@ class QuotationController extends Controller
             'u_trpbpnm' => $customer->u_trpbpnm,
             'payment_term' => $customer->payment_terms,
             'sales_emp_name' => $customer->sales_emp_name,
+            // 'sales_emp_name' => $salesEmpUserName,
         ];
 
         if ($return) return $result;
@@ -413,11 +422,11 @@ class QuotationController extends Controller
                 ->where('id', $itemId)
                 ->first();
 
-            $item_price = DB::table('item_price_list')->where('item_no', $item->item_no)->where('price_list_no', $cust->price_list_no)->first();
+            // $item_price = DB::table('item_price_list')->where('item_no', $item->item_no)->where('price_list_no', $cust->price_list_no)->first();
 
-            if ($item_price->price == 0) {
-                $item_price = DB::table('item_price_list')->where('item_no', $item->item_no)->where('price_list_no', 11)->first();
-            }
+            // if ($item_price->price == 0) {
+            $item_price = DB::table('item_price_list')->where('item_no', $item->item_no)->where('price_list_no', 11)->first();
+            // }
 
             $res = [
                 'id' => $item->id,
@@ -568,47 +577,129 @@ class QuotationController extends Controller
             $total_tax_value = 0;
             $total_amount = 0;
 
-            foreach ($request['row_item_no'] as $row) {
-                if (empty($request['row_item_no'][$i])) {
-                    $i++;
+            // foreach ($request['row_item_no'] as $row) {
+            //     if (empty($request['row_item_no'][$i])) {
+            //         $i++;
+            //         continue;
+            //     }
+            //     $itemInfo = DB::table('items')->where('id', $request['row_item_id'][$i])->first();
+
+            //     $price = $request['row_item_price'][$i];
+            //     $quantity = $request['row_item_qty'][$i];
+            //     $disc_percent = $request['row_item_disc_percent'][$i];
+            //     $disc_value  = $price * $disc_percent / 100;
+            //     $price_af_disc = $price -  $disc_value;
+            //     $price_total_af_disc = round($quantity * $price_af_disc);
+            //     // $gst_rate = $itemInfo->gst_rate;
+            //     $gst_rate = $request['row_item_gst_rate'][$i];
+            //     $gst_value = round($price_total_af_disc *  $gst_rate / 100);
+            //     $subtotal =  $price_total_af_disc + $gst_value;
+
+            //     $total_quantity += $quantity;
+            //     $total_after_disc += $price_total_af_disc;
+            //     $total_tax_value += $gst_value;
+            //     $total_amount += $subtotal;
+
+            //     DB::table('quotation_items')->insert([
+            //         'quotation_id' => $quotationId,
+            //         'item_id' =>  $itemInfo->id,
+            //         'item_no' =>  $itemInfo->item_no,
+            //         'item_desc' =>  $itemInfo->item_desc,
+            //         'quantity' => $request['row_item_qty'][$i],
+            //         'uom_code' =>  $itemInfo->uom_code,
+            //         'price' => $price,
+            //         'disc_percent' =>  $disc_percent,
+            //         'disc_value' =>  $disc_value,
+            //         'price_af_disc' => $price_af_disc,
+            //         'price_total_af_disc' => $price_total_af_disc,
+            //         'gst_rate' =>  $gst_rate,
+            //         'gst_value' =>  $gst_value,
+            //         'subtotal' => $subtotal
+            //     ]);
+
+            //     $i++;
+            // }
+
+            foreach ($request['row_item_no'] as $i => $rowItemNo) {
+                // Skip empty rows
+                if (empty($rowItemNo)) {
                     continue;
                 }
-                $itemInfo = DB::table('items')->where('id', $request['row_item_id'][$i])->first();
 
-                $price = $request['row_item_price'][$i];
-                $quantity = $request['row_item_qty'][$i];
-                $disc_percent = $request['row_item_disc_percent'][$i];
-                $disc_value  = $price * $disc_percent / 100;
-                $price_af_disc = $price -  $disc_value;
-                $price_total_af_disc = round($quantity * $price_af_disc);
-                // $gst_rate = $itemInfo->gst_rate;
-                $gst_rate = $request['row_item_gst_rate'][$i];
-                $gst_value = round($price_total_af_disc *  $gst_rate / 100);
-                $subtotal =  $price_total_af_disc + $gst_value;
+                $rowItemId   = $request['row_item_id'][$i] ?? null;
+                $rowItemDesc = $request['row_item_desc'][$i] ?? '';
+                $rowGstRate = !empty($request['row_item_gst_rate'][$i])
+                    ? $request['row_item_gst_rate'][$i]
+                    : 18;
+
+                if (!empty($rowItemId)) {
+
+                    // Existing selected item
+                    $itemInfo = DB::table('items')
+                        ->where('id', $rowItemId)
+                        ->first();
+                } else {
+
+                    // Check duplicate item by item_no
+                    $itemInfo = DB::table('items')
+                        ->where('item_no', $rowItemNo)
+                        ->first();
+
+                    // If item not found -> create new item
+                    if (!$itemInfo) {
+
+                        $newItemId = DB::table('items')->insertGetId([
+                            'item_no'   => $rowItemNo,
+                            'item_desc' => $rowItemDesc,
+                            'gst_rate'  => $rowGstRate,
+                            'uom_code'  => 'PCS',
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                        $itemInfo = DB::table('items')
+                            ->where('id', $newItemId)
+                            ->first();
+                    }
+                }
+                if (!$itemInfo) {
+                    continue;
+                }
+
+                $price = $request['row_item_price'][$i] ?? 0;
+                $quantity = $request['row_item_qty'][$i] ?? 0;
+                $discPercent = $request['row_item_disc_percent'][$i] ?? 0;
+
+                $discValue = ($price * $discPercent) / 100;
+                $priceAfDisc = $price - $discValue;
+                $priceTotalAfDisc = round($quantity * $priceAfDisc);
+
+                $gstRate = $itemInfo->gst_rate ?? $rowGstRate ?? 18;
+
+                $gstValue = round(($priceTotalAfDisc * $gstRate) / 100);
+
+                $subtotal = $priceTotalAfDisc + $gstValue;
 
                 $total_quantity += $quantity;
-                $total_after_disc += $price_total_af_disc;
-                $total_tax_value += $gst_value;
+                $total_after_disc += $priceTotalAfDisc;
+                $total_tax_value += $gstValue;
                 $total_amount += $subtotal;
 
                 DB::table('quotation_items')->insert([
                     'quotation_id' => $quotationId,
-                    'item_id' =>  $itemInfo->id,
-                    'item_no' =>  $itemInfo->item_no,
-                    'item_desc' =>  $itemInfo->item_desc,
-                    'quantity' => $request['row_item_qty'][$i],
-                    'uom_code' =>  $itemInfo->uom_code,
+                    'item_id' => $itemInfo->id,
+                    'item_no' => $itemInfo->item_no,
+                    'item_desc' => $itemInfo->item_desc,
+                    'quantity' => $quantity,
+                    'uom_code' => $itemInfo->uom_code,
                     'price' => $price,
-                    'disc_percent' =>  $disc_percent,
-                    'disc_value' =>  $disc_value,
-                    'price_af_disc' => $price_af_disc,
-                    'price_total_af_disc' => $price_total_af_disc,
-                    'gst_rate' =>  $gst_rate,
-                    'gst_value' =>  $gst_value,
-                    'subtotal' => $subtotal
+                    'disc_percent' => $discPercent,
+                    'disc_value' => $discValue,
+                    'price_af_disc' => $priceAfDisc,
+                    'price_total_af_disc' => $priceTotalAfDisc,
+                    'gst_rate' => $gstRate,
+                    'gst_value' => $gstValue,
+                    'subtotal' => $subtotal,
                 ]);
-
-                $i++;
             }
 
             $update =  DB::table('quotations')->where('id', $quotationId)->update([
@@ -820,11 +911,17 @@ class QuotationController extends Controller
                     'ship_from' => $request->ship_from,
                     'sales_emp_name' => $saleEmpNames,
                     'expected_closing_date' =>  $request->update_expected_closing_date
+
+
                 ]);
 
 
             // Insert the items data
             $i = 0;
+            $total_quantity = 0;
+            $total_after_disc = 0;
+            $total_tax_value = 0;
+            $total_amount = 0;
             foreach ($request['row_item_no'] as $row) {
                 if (empty($request['row_item_no'][$i])) {
                     $i++;
@@ -909,8 +1006,7 @@ class QuotationController extends Controller
                 $quotationUpdate = DB::table('quotations')
                     ->where('id', $quotation_id)
                     ->update([
-                        'quotation_date' => date('Y-m-d'),
-                        // ''
+                        'quotation_date' => date('Y-m-d')
                     ]);
             }
 
@@ -921,7 +1017,7 @@ class QuotationController extends Controller
             // Rollback the transaction if something went wrong
             DB::rollBack();
             Log::error('Error storing quotation, Try Again' . $e->getMessage());
-            return response()->json(['success' => 0, 'message' => 'Error storing quotation, Try Again']);
+            return response()->json(['success' => 0, 'message' => $e->getMessage()]);
         }
     }
 
@@ -1041,7 +1137,7 @@ class QuotationController extends Controller
                 ->leftJoin('items as i', 'i.id', '=', 'quotation_items.item_id')
                 ->where('quotation_items.quotation_id', $id)
                 ->where('quotation_items.status', 1)
-                ->select('quotation_items.*', 'i.hsn_code')
+                ->select('quotation_items.*', 'i.hsn_code', 'i.mrp_price')
                 ->get();
 
             $sub_total = 0;
@@ -1333,8 +1429,6 @@ class QuotationController extends Controller
     //-------------------------------------16-05-2026-----------------------------
     public function QuotationSalesEmployee(Request $request)
     {
-
-
         $parms = [
             'sales_emp_name' => $request->input('update_sales_emp_name')
         ];
@@ -1345,5 +1439,55 @@ class QuotationController extends Controller
             'success' => 1,
             'message' => 'Sales Employee Updated.'
         ]);
+    }
+
+    //---------------------13-06-2026--------------
+    public function inactiveQuotation($id, Request $request)
+    {
+        try {
+            DB::beginTransaction();
+
+            $status = $request->status;
+
+            $quotation = DB::table('quotations')
+                ->where('id', $id)
+                ->first();
+
+            if (!$quotation) {
+                throw new Exception('Quotation not found.');
+            }
+
+            DB::table('quotations')
+                ->where('id', $id)
+                ->update([
+                    'status_id' => $status,
+                    'inactivated_by' => Auth::id(),
+                    'inactivated_at' => now()
+                ]);
+
+            $status = $request->status;
+
+            if ($status == 3) {
+                $message = 'Quotation inactivated successfully.';
+            } elseif ($status == 4) {
+                $message = 'Quotation activated successfully.';
+            }
+
+
+            DB::commit();
+
+            return response()->json([
+                'status' => true,
+                'message' => $message
+            ]);
+        } catch (Exception $e) {
+
+            DB::rollBack();
+
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage()
+            ], 500);
+        }
     }
 }

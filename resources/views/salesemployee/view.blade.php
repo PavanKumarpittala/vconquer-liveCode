@@ -75,6 +75,8 @@
                                 <option @if ($user->role == 7) selected @endif value="7">Pre Sales
                                     Employees
                                 </option>
+                                <option @if ($user->role == 8) selected @endif value="8">SCM Team
+                                </option>
                             </select>
                         </div>
                     </div>

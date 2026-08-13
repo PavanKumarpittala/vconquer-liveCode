@@ -203,12 +203,6 @@ class SapSyncQuotationController extends Controller
 
         $session = SapSession::findOrfail(1);
         $url =  $this->sapCustomerBaseURL . "Items";
-
-        // echo json_encode([
-        //     'url'  => $url,
-        // ], JSON_PRETTY_PRINT);
-        // exit;
-
         try {
             // Make the GET request with optional options
             $response = Http::withOptions([
@@ -220,7 +214,8 @@ class SapSyncQuotationController extends Controller
 
             // Check for a successful response
             if ($response->successful()) {
-                
+
+
                 foreach ($response->json() as $key => $item) {
 
                     echo "<pre>";
@@ -228,12 +223,9 @@ class SapSyncQuotationController extends Controller
                 }
                 exit;
 
-                echo json_encode([
-                    'response data'  => $response,
-                ], JSON_PRETTY_PRINT);
-                exit;
 
-                // echo "count" . sizeof($response->json());
+
+                // echo "count".sizeof($response->json()); 
 
                 // exit;
 

@@ -12,19 +12,26 @@ use Illuminate\Support\Facades\Log;
 
 class SalesCtHierarchyReportController extends Controller
 {
+    /** @var array|null Preloaded metrics for current request (avoids N+1 queries) */
+    private $metricsCache = null;
 
     public function SalesHierarchyDisplay()
     {
-
         try {
+            @set_time_limit(180);
+            @ini_set('memory_limit', '512M');
+
             $loggedInUser = Auth::user();
+            if (!$loggedInUser) {
+                return redirect('login');
+            }
+
             $loggedInUserId = $loggedInUser->id;
             $roleId = $loggedInUser->role;
 
             $hierarchy = [];
 
             if ($roleId == 1) {
-
                 $bRaviUser = DB::table('users')
                     ->where('name', 'B. Ravi-AMP')
                     ->first();
@@ -32,7 +39,10 @@ class SalesCtHierarchyReportController extends Controller
                 if (!$bRaviUser) {
                     return response()->json(['error' => 'User "B. Ravi-AMP" not found']);
                 }
-                $bRaviUserId = $bRaviUser->id;
+
+                // Preload all metrics once for the whole tree
+                $this->warmupMetricsCache($bRaviUser->id);
+
                 $raviNode = $this->buildHierarchyNode($bRaviUser, $roleId);
 
                 $adminNode = [
@@ -49,9 +59,9 @@ class SalesCtHierarchyReportController extends Controller
 
                 $hierarchy = [$adminNode];
             } else {
-                // ✅ For non-admins, show their subtree only
                 $user = DB::table('users')->where('id', $loggedInUserId)->first();
                 if ($user) {
+                    $this->warmupMetricsCache($user->id);
                     $hierarchy[] = $this->buildHierarchyNode($user, $roleId);
                 }
             }
@@ -59,24 +69,226 @@ class SalesCtHierarchyReportController extends Controller
             return view('ctsaleshierarchyreports.sales_ct_alt_reports', [
                 'hierarchy' => $hierarchy
             ]);
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()]);
+        } catch (\Throwable $e) {
+            Log::error('SalesHierarchyDisplay failed', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            // Show real error so blank Chrome 500 is avoidable while debugging
+            return response(
+                'Sales Hierarchy Error: ' . $e->getMessage()
+                . ' in ' . $e->getFile() . ':' . $e->getLine(),
+                500
+            );
         }
+    }
+
+    /**
+     * Load sales/targets for entire hierarchy in a few queries (same filters as before).
+     */
+    private function warmupMetricsCache($rootUserId)
+    {
+        $startOfMonth = now()->startOfMonth()->toDateString();
+        $endOfMonth = now()->toDateString();
+
+        $assignments = DB::table('user_assigned')->pluck('assigned_user', 'user')->all();
+        $hierarchyIds = $this->collectHierarchyIdsCached((int) $rootUserId, $assignments);
+        if (empty($hierarchyIds)) {
+            $hierarchyIds = [(int) $rootUserId];
+        }
+
+        $users = DB::table('users')->whereIn('id', $hierarchyIds)->get();
+        $nameKeys = [];
+        $rawNames = [];
+        foreach ($users as $u) {
+            $key = strtolower(trim($u->name));
+            $nameKeys[$key] = true;
+            $rawNames[] = trim($u->name);
+        }
+        $rawNames = array_values(array_unique(array_filter($rawNames)));
+
+        // Same conditions as original: MTD + current quarter, Invoice - Return
+        // No users join (was unused for filtering and could inflate sums)
+        $salesRows = DB::table('sap_sales_ct_ait')
+            ->selectRaw('
+                LOWER(TRIM(SlpName)) as slp,
+                SUM(CASE WHEN Type = "Sales Invoice" THEN LineTotal ELSE 0 END)
+                - SUM(CASE WHEN Type = "Sales Return" THEN LineTotal ELSE 0 END) AS total_amount
+            ')
+            ->whereRaw('QUARTER(DocDate) = QUARTER(CURDATE())')
+            ->whereBetween('DocDate', [$startOfMonth, $endOfMonth])
+            ->groupBy(DB::raw('LOWER(TRIM(SlpName))'))
+            ->get();
+
+        $sales = [];
+        foreach ($salesRows as $row) {
+            if (isset($nameKeys[$row->slp])) {
+                $sales[$row->slp] = $row->total_amount;
+            }
+        }
+
+        $bottomRows = DB::table('top_bottom_line_sales')
+            ->selectRaw('
+                LOWER(TRIM(SlpName)) as slp,
+                SUM(Final_GP) as bottom_line_achevement
+            ')
+            ->whereRaw('QUARTER(DocDate) = QUARTER(CURDATE())')
+            ->whereBetween('DocDate', [$startOfMonth, $endOfMonth])
+            ->groupBy(DB::raw('LOWER(TRIM(SlpName))'))
+            ->get();
+
+        $bottomAchievement = [];
+        foreach ($bottomRows as $row) {
+            if (isset($nameKeys[$row->slp])) {
+                $bottomAchievement[$row->slp] = $row->bottom_line_achevement;
+            }
+        }
+
+        // Targets: same as original limit(1) — first non-null value per name
+        $topTargets = [];
+        $bottomTargets = [];
+
+        if (!empty($rawNames)) {
+            // Prefer exact SlpName match (fast). Fallback LOWER match only for misses.
+            $topRows = DB::table('sap_sales_ct_ait')
+                ->select('SlpName', 'Monthly_Target')
+                ->whereIn('SlpName', $rawNames)
+                ->whereNotNull('Monthly_Target')
+                ->get();
+
+            foreach ($topRows as $row) {
+                $k = strtolower(trim($row->SlpName));
+                if (!array_key_exists($k, $topTargets)) {
+                    $topTargets[$k] = $row->Monthly_Target;
+                }
+            }
+
+            $bottomTargetRows = DB::table('top_bottom_line_sales')
+                ->select('SlpName', 'bottom_line')
+                ->whereIn('SlpName', $rawNames)
+                ->whereNotNull('bottom_line')
+                ->get();
+
+            foreach ($bottomTargetRows as $row) {
+                $k = strtolower(trim($row->SlpName));
+                if (!array_key_exists($k, $bottomTargets)) {
+                    $bottomTargets[$k] = $row->bottom_line;
+                }
+            }
+
+            foreach (array_keys($nameKeys) as $key) {
+                if (!array_key_exists($key, $topTargets)) {
+                    $top = DB::table('sap_sales_ct_ait')
+                        ->select('Monthly_Target as top_line_target')
+                        ->whereRaw('LOWER(TRIM(SlpName)) = ?', [$key])
+                        ->limit(1)
+                        ->first();
+                    $topTargets[$key] = $top->top_line_target ?? 0;
+                }
+                if (!array_key_exists($key, $bottomTargets)) {
+                    $bottom = DB::table('top_bottom_line_sales')
+                        ->select('bottom_line as bottom_line_target')
+                        ->whereRaw('LOWER(TRIM(SlpName)) = ?', [$key])
+                        ->limit(1)
+                        ->first();
+                    $bottomTargets[$key] = $bottom->bottom_line_target ?? 0;
+                }
+            }
+        }
+
+        // Normalize assignment keys to int
+        $normalizedAssignments = [];
+        foreach ($assignments as $uid => $assigned) {
+            $normalizedAssignments[(int) $uid] = $assigned;
+        }
+
+        $usersById = [];
+        foreach ($users as $u) {
+            $usersById[(int) $u->id] = $u;
+        }
+
+        $this->metricsCache = [
+            'sales' => $sales,
+            'bottom_achievement' => $bottomAchievement,
+            'top_target' => $topTargets,
+            'bottom_target' => $bottomTargets,
+            'assignments' => $normalizedAssignments,
+            'users' => $usersById,
+        ];
+    }
+
+    private function collectHierarchyIdsCached(int $userId, array $assignments, array &$visited = []): array
+    {
+        if ($userId <= 0 || in_array($userId, $visited, true)) {
+            return [];
+        }
+        $visited[] = $userId;
+        $ids = [$userId];
+
+        $assigned = $assignments[$userId] ?? ($assignments[(string) $userId] ?? null);
+        if (!empty($assigned)) {
+            foreach (array_filter(array_map('intval', explode(',', $assigned))) as $childId) {
+                $ids = array_merge($ids, $this->collectHierarchyIdsCached($childId, $assignments, $visited));
+            }
+        }
+        return $ids;
     }
 
     private function buildHierarchyNode($user, $loggedInRole)
     {
         $name = trim($user->name);
+        $key = strtolower($name);
 
+        // Fast path: use preloaded cache (SalesHierarchyDisplay)
+        if (is_array($this->metricsCache)) {
+            $individualSales = $this->metricsCache['sales'][$key] ?? 0;
+            $cumulativeSales = $individualSales;
+            $bottom_line_target = $this->metricsCache['bottom_target'][$key] ?? 0;
+            $montly_top_line_target = $this->metricsCache['top_target'][$key] ?? 0;
+            $bottom_individualSales = $this->metricsCache['bottom_achievement'][$key] ?? 0;
+            $bottom_cumulativeSales = $bottom_individualSales;
+
+            $children = [];
+            $assigned = $this->metricsCache['assignments'][(int) $user->id] ?? null;
+            if (!empty($assigned)) {
+                $childIds = array_filter(array_map('intval', explode(',', $assigned)));
+                foreach ($childIds as $childId) {
+                    $child = $this->metricsCache['users'][$childId] ?? null;
+                    if ($child) {
+                        $children[] = $this->buildHierarchyNode($child, $loggedInRole);
+                    }
+                }
+            }
+
+            foreach ($children as $child) {
+                $cumulativeSales += $child['cumulative_sales'];
+                $bottom_cumulativeSales += $child['bottom_cumulativeSales'];
+            }
+
+            return [
+                'id' => $user->id,
+                'name' => $user->name,
+                'individual_sales' => $individualSales,
+                'cumulative_sales' => $cumulativeSales,
+                'bottom_line_target' => $bottom_line_target,
+                'top_line_target' => $montly_top_line_target,
+                'bottom_individualSales' => $bottom_individualSales,
+                'bottom_cumulativeSales' => $bottom_cumulativeSales,
+                'children' => $children
+            ];
+        }
+
+        // Original slow path (used by other callers if cache not set)
         $startOfMonth = now()->startOfMonth()->toDateString();
         $endOfMonth = now()->toDateString();
 
         $quarterlyTarget = DB::table('sap_sales_ct_ait')
-            ->leftJoin('users', 'users.name', '=', 'sap_sales_ct_ait.SlpName')
             ->select(DB::raw('
-                            SUM(CASE WHEN sap_sales_ct_ait.Type = "Sales Invoice" THEN sap_sales_ct_ait.LineTotal ELSE 0 END)
+                            SUM(CASE WHEN Type = "Sales Invoice" THEN LineTotal ELSE 0 END)
                             -
-                            SUM(CASE WHEN sap_sales_ct_ait.Type = "Sales Return" THEN sap_sales_ct_ait.LineTotal ELSE 0 END)
+                            SUM(CASE WHEN Type = "Sales Return" THEN LineTotal ELSE 0 END)
                             AS total_amount
                         '))
             ->whereRaw('LOWER(TRIM(SlpName)) = ?', [strtolower(trim($name))])
@@ -85,13 +297,12 @@ class SalesCtHierarchyReportController extends Controller
             ->first();
 
         $bottom_line_quarterlyTarget = DB::table('top_bottom_line_sales')
-            ->leftJoin('users', 'users.name', '=', 'top_bottom_line_sales.SlpName')
             ->select(DB::raw('
-                         SUM(top_bottom_line_sales.bottom_line) AS bottom_target,
-                         SUM(top_bottom_line_sales.Final_GP) as bottom_line_achevement,
-                            SUM(CASE WHEN top_bottom_line_sales.Type = "Sales Invoice" THEN top_bottom_line_sales.LineTotal ELSE 0 END)
+                         SUM(bottom_line) AS bottom_target,
+                         SUM(Final_GP) as bottom_line_achevement,
+                            SUM(CASE WHEN Type = "Sales Invoice" THEN LineTotal ELSE 0 END)
                             -
-                            SUM(CASE WHEN top_bottom_line_sales.Type = "Sales Return" THEN top_bottom_line_sales.LineTotal ELSE 0 END)
+                            SUM(CASE WHEN Type = "Sales Return" THEN LineTotal ELSE 0 END)
                             AS total_amount
                         '))
             ->whereRaw('LOWER(TRIM(SlpName)) = ?', [strtolower(trim($name))])
@@ -111,7 +322,6 @@ class SalesCtHierarchyReportController extends Controller
             ->limit(1)
             ->first();
 
-
         $individualSales = $quarterlyTarget->total_amount ?? 0;
         $cumulativeSales = $individualSales;
 
@@ -120,7 +330,6 @@ class SalesCtHierarchyReportController extends Controller
 
         $bottom_individualSales = $bottom_line_quarterlyTarget->bottom_line_achevement ?? 0;
         $bottom_cumulativeSales = $bottom_individualSales;
-
 
         $assigned = DB::table('user_assigned')->where('user', $user->id)->first();
         $children = [];

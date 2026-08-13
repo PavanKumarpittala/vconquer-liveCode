@@ -8,6 +8,44 @@
         text-align: left;
     }
 </style>
+<style>
+    /* Disable text selection */
+    body,
+    #branch_table,
+    #branch_table * {
+        -webkit-user-select: none !important;
+        -moz-user-select: none !important;
+        -ms-user-select: none !important;
+        user-select: none !important;
+    }
+
+    /* Disable image dragging */
+    img {
+        -webkit-user-drag: none;
+        pointer-events: none;
+    }
+
+    /* Watermark */
+    .screen-watermark {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-30deg);
+        font-size: 50px;
+        font-weight: bold;
+        color: rgba(0, 0, 0, 0.08);
+        z-index: 99999;
+        pointer-events: none;
+        white-space: nowrap;
+    }
+
+    /* Blur screen */
+    .blur-screen {
+        filter: blur(10px);
+        pointer-events: none;
+    }
+</style>
+
 @section('content')
     <div class="content-wrapper">
         <div class="card">
@@ -19,7 +57,7 @@
                             <div class="form-group">
                                 <select class="form-control" style="width: 100%;" id="page_length">
                                     <!-- <option value="10" selected>10</option>
-                                                        <option value="25">25</option> -->
+                                                                <option value="25">25</option> -->
                                     <option value="50">50</option>
                                     <option value="100">100</option>
                                     <option value="10000">All</option>
@@ -33,12 +71,12 @@
                             </div>
                         </div>
                         <!-- <div class="col-md-3">
-                                                    <select class="form-control" name="sales_type" id="sales_type">
-                                                                <option value=""> Select Sales Type</option>
-                                                                <option value="Sales Invoice">Sales Invoice</option>
-                                                                <option value="Sales Return">Sales Return</option>
-                                                    </select>
-                                            </div> -->
+                                                            <select class="form-control" name="sales_type" id="sales_type">
+                                                                        <option value=""> Select Sales Type</option>
+                                                                        <option value="Sales Invoice">Sales Invoice</option>
+                                                                        <option value="Sales Return">Sales Return</option>
+                                                            </select>
+                                                    </div> -->
                         <div class="col-md-3">
                             <div class="form-group">
                                 <select class="form-control select2-checkbox" name="sales_emp_name[]" id="sales_emp_name"
@@ -58,25 +96,25 @@
                     </div>
                     <div class="row">
                         <!-- <div class="col-md-1"></div>
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="start_date">Start Date</label>
-                                            <input type="date" class="form-control" id="start_date" name="start_date
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label for="start_date">Start Date</label>
+                                                    <input type="date" class="form-control" id="start_date" name="start_date
                         date" value="{{ date('Y-m-d') }}" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label for="end_date">End Date</label>
-                                            <input type="date" class="form-control" id="end_date" name="end_date
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label for="end_date">End Date</label>
+                                                    <input type="date" class="form-control" id="end_date" name="end_date
                         date" value="{{ date('Y-m-d') }}" required>
-                                        </div>
-                                    </div> -->
+                                                </div>
+                                            </div> -->
                         <!-- <div class="col-md-2" style="margin-top: 23px;">
-                                        <div>
-                                            <button id="exportExcel" class="btn btn-success">Export to Excel</button>
-                                        </div>
-                                    </div> -->
+                                                <div>
+                                                    <button id="exportExcel" class="btn btn-success">Export to Excel</button>
+                                                </div>
+                                            </div> -->
                     </div>
 
                     <div class="row">
@@ -119,10 +157,10 @@
                                             <th id="Total_Sum" class="text-right"></th> <!-- Total -->
                                             <th></th> <!-- Due Date -->
                                             <th></th> <!-- Pymnt Group -->
-                                            <!-- <th id="total_due_amount" class="text-right"></th> Due Amount -->
+                                            <th id="total_due_amount" class="text-right"></th> <!-- Due Amount -->
                                             <th></th> <!-- Days Over Due -->
                                             <th></th> <!-- EMP Over Due Days -->
-                                            <!-- <th id="total_emp_over_due_amount" class="text-right"></th> EMP Over Due Amount -->
+                                            <th id="total_emp_over_due_amount" class="text-right"></th> <!-- EMP Over Due Amount -->
                                             <th colspan="6"></th>
                                         </tr>
                                     </tfoot>
@@ -401,6 +439,160 @@
                         $(this).prop("checked", values.includes(optionVal));
                     });
                 });
+            });
+        </script>
+
+        <script>
+            $(document).ready(function() {
+
+                // ===================================
+                // Disable Right Click
+                // ===================================
+                $(document).on('contextmenu', function(e) {
+                    e.preventDefault();
+                    return false;
+                });
+
+                // ===================================
+                // Disable Copy / Cut / Paste
+                // ===================================
+                $(document).on('copy cut paste', function(e) {
+                    e.preventDefault();
+
+                    toastr.warning('Copy is disabled');
+                    return false;
+                });
+
+                // ===================================
+                // Disable Text Selection
+                // ===================================
+                $(document).on('selectstart', function(e) {
+                    e.preventDefault();
+                    return false;
+                });
+
+                // ===================================
+                // Disable Dragging
+                // ===================================
+                $(document).on('dragstart', function(e) {
+                    e.preventDefault();
+                    return false;
+                });
+
+                // ===================================
+                // Disable Keyboard Shortcuts
+                // ===================================
+                $(document).keydown(function(e) {
+
+                    // F12
+                    if (e.keyCode === 123) {
+                        e.preventDefault();
+                        return false;
+                    }
+
+                    // Ctrl + key combinations
+                    if (e.ctrlKey) {
+
+                        // Ctrl+C, U, S, P, A, X
+                        if ([67, 85, 83, 80, 65, 88].includes(e.keyCode)) {
+                            e.preventDefault();
+                            return false;
+                        }
+
+                        // Ctrl+Shift+I/J/C/K
+                        if (
+                            e.shiftKey && [73, 74, 67, 75].includes(e.keyCode)
+                        ) {
+                            e.preventDefault();
+                            return false;
+                        }
+                    }
+
+                    // CMD key (Mac)
+                    if (e.metaKey) {
+                        e.preventDefault();
+                        return false;
+                    }
+                });
+
+                // ===================================
+                // Detect Developer Tools
+                // ===================================
+                let devtoolsOpen = false;
+
+                setInterval(function() {
+
+                    let widthThreshold =
+                        window.outerWidth - window.innerWidth > 250;
+
+                    let heightThreshold =
+                        window.outerHeight - window.innerHeight > 250;
+
+                    if (widthThreshold || heightThreshold) {
+
+                        if (!devtoolsOpen) {
+
+                            devtoolsOpen = true;
+
+                            $('body').css({
+                                'filter': 'blur(15px)',
+                                'pointer-events': 'none'
+                            });
+
+                            toastr.error(
+                                'Developer tools are not allowed'
+                            );
+                        }
+
+                    } else {
+
+                        devtoolsOpen = false;
+
+                        $('body').css({
+                            'filter': 'none',
+                            'pointer-events': 'auto'
+                        });
+                    }
+
+                }, 1000);
+
+                // ===================================
+                // Blur Screen On Tab Switch
+                // ===================================
+                document.addEventListener(
+                    "visibilitychange",
+                    function() {
+
+                        if (document.hidden) {
+
+                            $('body').css({
+                                'filter': 'blur(15px)'
+                            });
+
+                        } else {
+
+                            $('body').css({
+                                'filter': 'none'
+                            });
+                        }
+                    }
+                );
+
+                // ===================================
+                // Disable Print Screen (Windows)
+                // ===================================
+                $(document).keyup(function(e) {
+
+                    if (e.key === 'PrintScreen') {
+
+                        navigator.clipboard.writeText('');
+
+                        toastr.warning(
+                            'Screenshot is restricted'
+                        );
+                    }
+                });
+
             });
         </script>
     @endpush

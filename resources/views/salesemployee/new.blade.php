@@ -97,6 +97,7 @@
                                     <option value="5">Sales Employee</option>
                                     <option value="6">Marketing Team</option>
                                     <option value="7">Pre Sales Employees</option>
+                                    <option value="8">SCM Team</option>
                                 </select>
                             </div>
                         </div>

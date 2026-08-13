@@ -211,6 +211,7 @@
                                             <th>Status</th>
                                             <th>Lead Status</th>
                                             <th>Sap Sync </th>
+                                            <th>Sap Error Message </th>
                                         </tr>
                                     </thead>
                                 </table>
@@ -313,7 +314,7 @@
                             "active_status": $('#active_status').val() || '',
                             "created_web": $('#created_web').is(':checked') ? '1' : '0',
                             "solution_architecture_name": $('#solution_architecture_name')
-                            .val() || '',
+                                .val() || '',
                             "oem_list": $('#oem_list').val() || '',
                             "start_date": $('#start_date').val() || '',
                             "end_date": $('#end_date').val() || '',
@@ -440,20 +441,30 @@
                     },
                     {
                         "data": "id",
-                        "name": "sap_status",
+                        "name": "id",
                         "render": function(data, type, row) {
-                            if (row.sap_status == 1) { // Only show button if sap_status is 1
+                            if (
+                                row.is_created_in_sap == 0 &&
+                                row.card_code &&
+                                row.card_code.startsWith('CW')
+                            ) {
                                 return `
-                                    <button class="btn btn-primary viewCredit" 
-                                        onclick="sapPost(${row.id})">
-                                        Post SAP
-                                    </button>`;
+                        <button class="btn btn-primary viewCredit" 
+                            onclick="sapPost(${row.id})">
+                            Post SAP
+                        </button>`;
                             }
-                            return ''; // Return empty string if sap_status is 0 (no button)
+                            return '-';
                         },
                         "createdCell": function(td, cellData, rowData, row, col) {
                             $(td).addClass('text-left');
                         }
+                    },
+
+                    {
+                        "data": "sap_error_message",
+                        "name": "sap_error_message",
+                        "defaultContent": '-'
                     },
 
                 ],

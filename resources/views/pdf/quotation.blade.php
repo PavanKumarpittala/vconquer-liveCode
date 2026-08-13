@@ -314,11 +314,14 @@
                                     $gst_cal = $item->price * 0.18;
                                     $finalPrice = $item->price + $gst_cal;
                                 @endphp
-                                {{-- <span><strong>MRP: </strong> {{ $finalPrice }}</span> --}}
+
                                 <span><strong>MRP: </strong> {{ number_format(round($finalPrice), 0) }}</span>
 
+                                {{-- <span>
+                                    <strong>MRP: </strong>
+                                    {{ !empty($item->mrp_price) ? number_format(round($item->mrp_price), 0) : 0 }}
+                                </span> --}}
 
-                                <!-- <span><strong>MRP: </strong> {{ $item->price }}</span> -->
                             </td>
                         </tr>
                     @endforeach
@@ -427,6 +430,10 @@
             </div>
         </div>
         <!--<p style="border: 1px dotted rgb(200, 200, 200); margin-bottom:-5px;"></p>-->
+    </div>
+    <div style="font-size:12px; margin-top:10px; padding:8px; border:1px dotted #ccc;">
+        <strong>Note:</strong> All stocks are subject to availability with OEM, and prices are subject to changes as per
+        OEM’s policies
     </div>
 
 </body>

@@ -1,4 +1,81 @@
 @extends('layouts.app')
+
+
+<style>
+    .text-right {
+        text-align: right;
+    }
+
+    .text-left {
+        text-align: left;
+    }
+
+    /* ==========================================
+       SECURITY STYLE
+    ========================================== */
+
+    html,
+    body {
+        overflow-x: hidden;
+    }
+
+    /* Disable selection */
+    html,
+    body,
+    * {
+        -webkit-user-select: none !important;
+        -moz-user-select: none !important;
+        -ms-user-select: none !important;
+        user-select: none !important;
+
+        -webkit-touch-callout: none !important;
+        -webkit-tap-highlight-color: transparent !important;
+    }
+
+    /* Disable drag */
+    img,
+    a,
+    table,
+    tr,
+    td,
+    div,
+    span {
+        -webkit-user-drag: none !important;
+        user-drag: none !important;
+        -webkit-touch-callout: none !important;
+    }
+
+    /* Disable text highlight */
+    ::selection {
+        background: transparent !important;
+    }
+
+    ::-moz-selection {
+        background: transparent !important;
+    }
+
+    /* Blur class for screenshot protection */
+    .screen-protected {
+        filter: blur(20px) !important;
+        transition: 0.2s ease;
+        pointer-events: none !important;
+    }
+
+    /* Disable print completely */
+    @media print {
+
+        html,
+        body {
+            display: none !important;
+            visibility: hidden !important;
+        }
+
+        * {
+            display: none !important;
+        }
+    }
+</style>
+
 @section('content')
     <div class="content-wrapper">
         <div class="card">
@@ -91,6 +168,16 @@
                                                 <th>Sync To Sap</th>
                                             </tr>
                                         </thead>
+                                        <tfoot>
+                                            <tr>
+                                                <th colspan="6" style="text-align:right; font-weight:bold;">
+                                                    Total :
+                                                </th>
+                                                <th id="footerDocTotal"
+                                                    style="font-size:18px; font-weight:bold; text-align:right;"></th>
+                                                <th colspan="10"></th>
+                                            </tr>
+                                        </tfoot>
                                     </table>
                                 </div>
 
@@ -312,6 +399,31 @@
                 "order": [
                     [4, "DESC"]
                 ],
+                footerCallback: function(row, data, start, end, display) {
+                    var api = this.api();
+
+                    var total = api
+                        .column(6, {
+                            page: 'current'
+                        })
+                        .data()
+                        .reduce(function(a, b) {
+
+                            var x = typeof a === 'string' ?
+                                parseFloat(a.replace(/[\₹,]/g, '')) || 0 :
+                                parseFloat(a) || 0;
+
+                            var y = typeof b === 'string' ?
+                                parseFloat(b.replace(/[\₹,]/g, '')) || 0 :
+                                parseFloat(b) || 0;
+
+                            return x + y;
+                        }, 0);
+
+                    $('#footerDocTotal').html(
+                        '₹' + indian_number_format(total.toFixed(2))
+                    );
+                },
                 "fnRowCallback": function(nRow, aData, iDisplayIndex, iDisplayIndexFull) {
                     var page = this.fnPagingInfo().iPage;
                     var length = this.fnPagingInfo().iLength;
@@ -351,7 +463,7 @@
                             break;
                         default:
                             status_order =
-                            '<label class="badge badge-dark">Unknown</label>'; // Fallback for unexpected values
+                                '<label class="badge badge-dark">Unknown</label>'; // Fallback for unexpected values
                     }
 
                     $('td:eq(7)', nRow).html(status_order);
@@ -517,6 +629,181 @@
     <script type="text/javascript">
         $(document).ready(function() {
             $("#sales_emp_name").select2();
+        });
+    </script>
+
+    <script>
+        $(document).ready(function() {
+
+            // ==========================================
+            // 1. DISABLE RIGHT CLICK
+            // Windows + Mac
+            // ==========================================
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }, true);
+
+            window.oncontextmenu = function() {
+                return false;
+            };
+
+
+            // ==========================================
+            // 2. DISABLE DRAGGING
+            // ==========================================
+            document.addEventListener('dragstart', function(e) {
+                e.preventDefault();
+                return false;
+            }, true);
+
+            document.addEventListener('drop', function(e) {
+                e.preventDefault();
+                return false;
+            }, true);
+
+            $('img, a').on('dragstart', function(e) {
+                e.preventDefault();
+                return false;
+            });
+
+
+            // ==========================================
+            // 3. DISABLE PRINT
+            // Ctrl + P (Windows)
+            // Cmd + P (Mac)
+            // ==========================================
+            document.addEventListener('keydown', function(e) {
+
+                // Windows CTRL + P
+                if (e.ctrlKey && e.key.toLowerCase() === 'p') {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // Mac CMD + P
+                if (e.metaKey && e.key.toLowerCase() === 'p') {
+                    e.preventDefault();
+                    return false;
+                }
+
+            });
+
+            // Override print function
+            window.print = function() {
+                return false;
+            };
+
+            // Hide content before print
+            window.onbeforeprint = function() {
+                document.body.style.display = 'none';
+            };
+
+            // Restore after print
+            window.onafterprint = function() {
+                document.body.style.display = 'block';
+            };
+
+
+            // ==========================================
+            // 4. SCREENSHOT BLUR (BEST EFFORT)
+            // ==========================================
+            function blurScreen() {
+
+                $('body').addClass('screen-protected');
+
+                setTimeout(function() {
+                    $('body').removeClass('screen-protected');
+                }, 1200);
+            }
+
+            document.addEventListener('keydown', function(e) {
+
+                // Windows PrintScreen
+                if (e.key === 'PrintScreen') {
+                    blurScreen();
+                }
+
+                // Windows Snipping Tool
+                if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's') {
+                    blurScreen();
+                }
+
+                // Mac Screenshot:
+                // Cmd + Shift + 3
+                // Cmd + Shift + 4
+                // Cmd + Shift + 5
+                if (
+                    e.metaKey &&
+                    e.shiftKey && ['3', '4', '5'].includes(e.key)
+                ) {
+                    blurScreen();
+                }
+
+            });
+
+
+            // ==========================================
+            // 5. DEVELOPER TOOLS DETECTION
+            // Blur screen if devtools open
+            // ==========================================
+            const threshold = 160;
+
+            setInterval(function() {
+
+                if (
+                    window.outerWidth - window.innerWidth > threshold ||
+                    window.outerHeight - window.innerHeight > threshold
+                ) {
+
+                    $('body').addClass('screen-protected');
+
+                } else {
+
+                    $('body').removeClass('screen-protected');
+                }
+
+            }, 500);
+
+
+            // ==========================================
+            // 6. DISABLE KEY SHORTCUTS
+            // ==========================================
+            document.addEventListener('keydown', function(e) {
+
+                // F12
+                if (e.keyCode === 123) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // Ctrl+Shift+I
+                if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'i') {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // Ctrl+Shift+J
+                if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'j') {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // Ctrl+U
+                if (e.ctrlKey && e.key.toLowerCase() === 'u') {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // Mac Cmd+Option+I
+                if (e.metaKey && e.altKey && e.key.toLowerCase() === 'i') {
+                    e.preventDefault();
+                    return false;
+                }
+
+            });
+
         });
     </script>
 @endpush

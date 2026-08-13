@@ -35,6 +35,7 @@
                                         <option value="5">Sales Employee</option>
                                         <option value="6">Marketing Team</option>
                                         <option value="7">Pre Sale Employee</option>
+                                        <option value="8">SCM Team</option>
                                     </select>
                                 </div>
                             </div>
@@ -71,6 +72,7 @@
                                             <tr>
                                                 <th></th>
                                                 <th>Name</th>
+                                                <th>SAP SalesEmp Code</th>
                                                 <th>Email ID</th>
                                                 <th>Role</th>
                                                 <th>User Status</th>
@@ -136,6 +138,8 @@
                                 <option value="4">Sales Manager</option>
                                 <option value="5">Sales Employee</option>
                                 <option value="6">Marketing Team</option>
+                                <option value="7">Pre Sale Employee</option>
+                                <option value="8">SCM Team</option>
                             </select>
                         </div>
 
@@ -290,10 +294,18 @@
                         "data": "id",
                         "name": "id",
                         "defaultContent": '-'
-                    }, {
+                    },
+                    {
                         "data": "name",
-                        "name": "name"
-                    }, {
+                        "name": "name",
+                        "defaultContent": '-'
+                    },
+                    {
+                        "data": "sales_emp_code",
+                        "name": "sales_emp_code",
+                        "defaultContent": '-'
+                    },
+                    {
                         "data": "email",
                         "name": "email",
                         "defaultContent": '-'
@@ -301,7 +313,8 @@
                         "data": "role",
                         "name": "role",
                         "defaultContent": '-'
-                    }, {
+                    },
+                    {
                         "data": "delete_status",
                         "name": "delete_status",
                         "defaultContent": '-'
@@ -337,11 +350,16 @@
                         var role = '<label class="badge badge-danger">Sales Executive</label>';
                     } else if (aData['role'] == 6) {
                         var role = '<label class="badge badge-secondary">Marketing Team</label>';
+                    } else if (aData['role'] == 7) {
+                        var role = '<label class="badge badge-secondary">Pre Sales Employee</label>';
+                    } else if (aData['role'] == 8) {
+                        var role = '<label class="badge badge-secondary">SCM Team</label>';
                     } else {
-                        var role = '-'
+                        var role = '-';
                     }
 
-                    $('td:eq(3)', nRow).html(role);
+
+                    $('td:eq(4)', nRow).html(role);
 
                     var status = '';
                     if (aData['delete_status'] == 0) {
@@ -351,7 +369,7 @@
                     } else {
                         status = '-';
                     }
-                    $('td:eq(4)', nRow).html(status);
+                    $('td:eq(5)', nRow).html(status);
 
                     var action = '';
                     if (aData['delete_status'] != 1) {
@@ -373,7 +391,7 @@
                     } else {
                         action = '-';
                     }
-                    $('td:eq(5)', nRow).html(action);
+                    $('td:eq(6)', nRow).html(action);
 
                     //     var action = `
                 //         <a href="./edit-user/${aData['id']}" class="btn btn-primary aediticon">

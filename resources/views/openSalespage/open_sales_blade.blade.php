@@ -118,7 +118,7 @@
             var buttons = [];
 
             // Check if the user role is 1
-            if (userRole === 1 || userName === 'B. Ravi-AMP' || userName === 'PVS Nehru-AMP') {
+            if (userRole === 1 || userRole === 8 || userName === 'B. Ravi-AMP' || userName === 'PVS Nehru-AMP') {
                 buttons = [{
                         extend: 'copy',
                         text: 'Copy',

@@ -14,34 +14,46 @@ class AppleSalesController extends Controller
         $user = Auth::user();
         $role_id = $user->role ?? null;
         $selectedEmpName = $user->name ?? '';
+        $loggedInUserName = $user->name;
 
-
-        if ($role_id == 1) {
+        if ($role_id == 1 || $role_id == 8) {
 
             $saleEmpNames = DB::table('users')
                 ->select('name')
                 ->orderBy('name')
                 ->get();
         } else {
-            // ✅ Non-admin users
             $user_id = $user->id;
 
-            $assigned = DB::table('user_assigned')
-                ->where('user', $user_id)
-                ->value('assigned_user');
-
-            $assigned_ids = [$user_id];
-
-            if (!empty($assigned)) {
-
-                $assigned_ids = array_merge($assigned_ids, explode(',', $assigned));
-            }
+            $assigned_ids = [];
+            $this->getAllAssignedUsers($user_id, $assigned_ids);
 
             $saleEmpNames = DB::table('users')
                 ->select('name')
                 ->whereIn('id', $assigned_ids)
                 ->orderBy('name')
                 ->get();
+
+            $selectedEmpName = $loggedInUserName;
+            // // ✅ Non-admin users
+            // $user_id = $user->id;
+
+            // $assigned = DB::table('user_assigned')
+            //     ->where('user', $user_id)
+            //     ->value('assigned_user');
+
+            // $assigned_ids = [$user_id];
+
+            // if (!empty($assigned)) {
+
+            //     $assigned_ids = array_merge($assigned_ids, explode(',', $assigned));
+            // }
+
+            // $saleEmpNames = DB::table('users')
+            //     ->select('name')
+            //     ->whereIn('id', $assigned_ids)
+            //     ->orderBy('name')
+            //     ->get();
         }
 
         return view('applereport.apple_sales_report_web', [
@@ -49,6 +61,12 @@ class AppleSalesController extends Controller
             'selectedEmpName' => $selectedEmpName
         ]);
     }
+
+    private function getAllAssignedUsers($userId, &$allUsers = [])
+    {
+        $allUsers = array_values(array_unique(array_merge($allUsers, get_hierarchy_user_ids($userId))));
+    }
+
 
     public function OnlyAppleSalesWeb(Request $request)
     {
@@ -93,23 +111,18 @@ class AppleSalesController extends Controller
             // Base query
             $query = DB::table('apple_sales_web as asw')->select('asw.*');
 
-            $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
-
             // Admin — no filter (can see all data)
-            if ($role_id == 1 || $user->name == 'B. Ravi-AMP') {
-            } elseif ($assigned && !empty($assigned->assigned_user)) {
-
-                $assigned_ids = explode(',', $assigned->assigned_user);
-                $assigned_ids[] = $user_id;
+            if ($role_id == 1 || $role_id == 8 || $user->name == 'B. Ravi-AMP') {
+            } else {
+                // Full recursive downline hierarchy, self included
+                $assigned_ids = [];
+                $this->getAllAssignedUsers($user_id, $assigned_ids);
 
                 $query->whereIn('asw.slpname', function ($q) use ($assigned_ids) {
                     $q->select('name')
                         ->from('users')
                         ->whereIn('id', $assigned_ids);
                 });
-            } else {
-                // No assigned users → only own data
-                $query->where('asw.slpname', $user->name);
             }
 
             // 🔍 Filters
@@ -153,6 +166,16 @@ class AppleSalesController extends Controller
                     SUM(price) AS total_price,
                     SUM(linetotal) AS total_linetotal
                 ');
+
+            // Same recursive downline hierarchy filter as the base query
+            if ($role_id == 1 || $role_id == 8 || $user->name == 'B. Ravi-AMP') {
+            } else {
+                $totalsQuery->whereIn('asw.slpname', function ($q) use ($assigned_ids) {
+                    $q->select('name')
+                        ->from('users')
+                        ->whereIn('id', $assigned_ids);
+                });
+            }
 
             if (!empty($request->search)) {
                 $totalsQuery->where(function ($q) use ($searchTerm) {
@@ -230,8 +253,8 @@ class AppleSalesController extends Controller
         $user = Auth::user();
         $role_id = $user->role ?? null;
         $selectedEmpName = $user->name ?? '';
-
-        if ($role_id == 1) {
+        $loggedInUserName = $user->name;
+        if ($role_id == 1 || $role_id == 8) {
 
             $saleEmpNames = DB::table('users')
                 ->select('name')
@@ -239,24 +262,36 @@ class AppleSalesController extends Controller
                 ->get();
         } else {
             // ✅ Non-admin users
+            // $user_id = $user->id;
+
+            // $assigned = DB::table('user_assigned')
+            //     ->where('user', $user_id)
+            //     ->value('assigned_user');
+
+            // $assigned_ids = [$user_id];
+
+            // if (!empty($assigned)) {
+
+            //     $assigned_ids = array_merge($assigned_ids, explode(',', $assigned));
+            // }
+
+            // $saleEmpNames = DB::table('users')
+            //     ->select('name')
+            //     ->whereIn('id', $assigned_ids)
+            //     ->orderBy('name')
+            //     ->get();
             $user_id = $user->id;
 
-            $assigned = DB::table('user_assigned')
-                ->where('user', $user_id)
-                ->value('assigned_user');
-
-            $assigned_ids = [$user_id];
-
-            if (!empty($assigned)) {
-
-                $assigned_ids = array_merge($assigned_ids, explode(',', $assigned));
-            }
+            $assigned_ids = [];
+            $this->getAllAssignedUsers($user_id, $assigned_ids);
 
             $saleEmpNames = DB::table('users')
-                ->select('name')
+                ->select('id', 'name')
                 ->whereIn('id', $assigned_ids)
                 ->orderBy('name')
                 ->get();
+
+            $selectedEmpName = $loggedInUserName;
         }
 
         return view('openSalespage.open_sales_blade', [
@@ -264,180 +299,7 @@ class AppleSalesController extends Controller
             'selectedEmpName' => $selectedEmpName,
         ]);
     }
-
-    // public function SapOpenSalesReportjson(Request $request)
-    // {
-    //     try {
-    //         $data = $request->all();
-    //         $user = Auth::user();
-    //         $role_id = $user->role;
-    //         $user_id = $user->id;
-
-    //         if (!isset($data['draw'])) {
-    //             return response()->json(['error' => 'Invalid request'], 400);
-    //         }
-
-    //         $columnArray = [
-    //             'so.id',
-    //             'so.DocEntry',
-    //             'so.DocNum',
-    //             'so.DocDate',
-    //             'so.CardCode',
-    //             'so.CardName',
-    //             'so.CustomerRefNo',
-    //             'so.DocTotal',
-    //             'so.DocStatus',
-    //             'so.Canceled',
-    //             'so.SlpCode',
-    //             'so.SalesEmployeeName',
-    //             'so.BranchName',
-    //             'so.Remarks',
-    //             'so.NetTax',
-    //             'so.NetAmount',
-    //             'so.DocDueDate',
-    //             'so.CreateDate',
-    //             'so.UpdateDate',
-    //             'so.created_at',
-    //             'so.updated_at'
-    //         ];
-
-
-    //         $query = DB::table('sap_open_orders as so')->select('so.*');
-
-    //         // Role-based filtering
-    //         $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
-
-    //         if ($role_id == 1 || $user->name == 'B. Ravi-AMP') {
-    //             // Admin — no additional filter
-    //         } elseif ($assigned) {
-    //             $assigned_ids = explode(',', $assigned->assigned_user);
-    //             array_push($assigned_ids, $user_id);
-    //             $query->whereIn('so.SalesEmployeeName', function ($q) use ($assigned_ids) {
-    //                 $q->select('name')->from('users')->whereIn('id', $assigned_ids);
-    //             });
-    //         } elseif ($role_id == 5) {
-    //             $query->where('so.SalesEmployeeName', $user->name);
-    //         }
-
-    //         if (!empty($request->search)) {
-    //             $searchTerm = '%' . $request->search . '%';
-
-    //             $query->where(function ($q) use ($searchTerm) {
-    //                 $q->where('so.CardCode', 'LIKE', $searchTerm)
-    //                     ->orWhere('so.CardName', 'LIKE', $searchTerm)
-    //                     ->orWhere('so.CustomerRefNo', 'LIKE', $searchTerm)
-    //                     ->orWhere('so.SalesEmployeeName', 'LIKE', $searchTerm)
-    //                     ->orWhere('so.DocNum', 'LIKE', $searchTerm);
-    //             });
-    //         }
-
-    //         // Sales Employee filter
-    //         if (!empty($request->sales_emp_name)) {
-    //             if (is_array($request->sales_emp_name)) {
-    //                 $query->whereIn('so.SalesEmployeeName', $request->sales_emp_name);
-    //             } else {
-    //                 $query->where('so.SalesEmployeeName', $request->sales_emp_name);
-    //             }
-    //         }
-
-    //         // Date filter
-    //         if (!empty($request->start_date) && !empty($request->end_date)) {
-    //             $query->whereBetween(
-    //                 DB::raw('CAST(so.DocDate AS DATE)'),
-    //                 [$request->start_date, $request->end_date]
-    //             );
-    //         }
-
-    //         // Total number of records
-    //         $totalRecords = DB::table('sap_open_orders')->count();
-
-    //         // Filtered number of records
-    //         $filteredRecords = $query->count();
-
-    //         // 📊 ========= GRAND TOTAL OF DocTotal =========
-    //         $totalsQuery = DB::table('sap_open_orders as so')
-    //             ->selectRaw('
-    //                             SUM(so.DocTotal)   AS grandTotal,
-    //                             SUM(so.NetTax)     AS totalNetTax,
-    //                             SUM(so.NetAmount)  AS totalNetAmount
-    //                         ');
-
-    //         // Apply SAME FILTERS to totals
-    //         if (!empty($request->search)) {
-    //             $totalsQuery->where(function ($q) use ($searchTerm) {
-    //                 $q->where('so.CardCode', 'LIKE', $searchTerm)
-    //                     ->orWhere('so.CardName', 'LIKE', $searchTerm)
-    //                     ->orWhere('so.CustomerRefNo', 'LIKE', $searchTerm)
-    //                     ->orWhere('so.SlpCode', 'LIKE', $searchTerm)
-    //                     ->orWhere('so.DocNum', 'LIKE', $searchTerm);
-    //             });
-    //         }
-
-    //         if (!empty($request->sales_emp_name)) {
-    //             if (is_array($request->sales_emp_name)) {
-    //                 $totalsQuery->whereIn('so.SlpCode', $request->sales_emp_name);
-    //             } else {
-    //                 $totalsQuery->where('so.SlpCode', $request->sales_emp_name);
-    //             }
-    //         }
-
-    //         if (!empty($request->start_date) && !empty($request->end_date)) {
-    //             $totalsQuery->whereBetween(
-    //                 DB::raw('CAST(so.DocDate AS DATE)'),
-    //                 [$request->start_date, $request->end_date]
-    //             );
-    //         }
-
-    //         if (isset($data['order'][0]['column'])) {
-    //             $orderColumnIndex = $data['order'][0]['column'];
-    //             $orderDir = $data['order'][0]['dir'];
-
-    //             if (isset($columnArray[$orderColumnIndex])) {
-    //                 $query->orderBy($columnArray[$orderColumnIndex], $orderDir);
-    //             }
-    //         } else {
-
-    //             $query->orderBy('so.id', 'asc');
-    //         }
-
-    //         $totalsResult = $totalsQuery->first();
-
-    //         $totals = (object) [
-    //             'grandTotal' => $totalsResult->grandTotal ?? 0,
-    //             'totalNetTax' => $totalsResult->totalNetTax ?? 0,
-    //             'totalNetAmount' => $totalsResult->totalNetAmount ?? 0
-    //         ];
-
-    //         // Pagination
-    //         if ($data['length'] != -1) {
-    //             $query->skip($data['start'])->take($data['length']);
-    //         }
-
-    //         // Ordering + fetching
-    //         $order = $query->orderBy('so.id', 'asc')->get();
-
-    //         // Return response
-    //         return response()->json([
-    //             'draw' => intval($data['draw']),
-    //             'recordsTotal' => $totalRecords,
-    //             'recordsFiltered' => $filteredRecords,
-    //             'data' => $order,
-    //             'totals' => $totals,
-    //         ]);
-    //     } catch (\Exception $e) {
-    //         return response()->json([
-    //             'error' => 'Server error: ' . $e->getMessage(),
-    //             'draw' => intval($data['draw'] ?? 0),
-    //             'recordsTotal' => 0,
-    //             'recordsFiltered' => 0,
-    //             'data' => [],
-    //             'totals' => [
-    //                 'grandTotal' => 0
-    //             ],
-    //         ], 500);
-    //     }
-    // }
-
+    
     public function SapOpenSalesReportjson(Request $request)
     {
         try {
@@ -482,31 +344,29 @@ class AppleSalesController extends Controller
         ");
 
             /** ================= APPLY SAME BASE FILTERS ================= */
+            // Match the dashboard (HomeController) Open Orders logic exactly so the
+            // report count and total line up with the dashboard card.
 
-            $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
+            // Admin (role 1 or 6) → all orders; others → recursive downline (self included)
+            $isAdmin = ($role_id == 1 || $role_id == 6);
 
-            $applyRoleFilter = function ($q) use ($role_id, $assigned, $user, $user_id) {
+            $assignedIds = [];
+            $this->getAllAssignedUsers($user_id, $assignedIds);
 
-                // Role 1 or special user → no filter
-                if ($role_id == 1 || $user->name === 'B. Ravi-AMP') {
+            // Hierarchy user names, lowercased + trimmed (same normalisation as dashboard)
+            $userNames = DB::table('users')
+                ->whereIn('id', $assignedIds)
+                ->pluck('name')
+                ->toArray();
+            $userNames = array_map('strtolower', array_map('trim', $userNames));
+
+            $applyRoleFilter = function ($q) use ($isAdmin, $userNames) {
+
+                if ($isAdmin) {
                     return;
                 }
 
-                // If assigned users exist → self + assigned
-                if (!empty($assigned) && !empty($assigned->assigned_user)) {
-
-                    $assignedIds = explode(',', $assigned->assigned_user);
-                    $assignedIds[] = $user_id;
-
-                    $q->whereIn('so.SalesEmployeeName', function ($qb) use ($assignedIds) {
-                        $qb->select('name')
-                            ->from('users')
-                            ->whereIn('id', $assignedIds);
-                    });
-                } else {
-                    // No assigned users → self only (roles 4,5,7 & others)
-                    $q->where('so.SalesEmployeeName', $user->name);
-                }
+                $q->whereIn(DB::raw('LOWER(TRIM(so.SalesEmployeeName))'), $userNames);
             };
 
             $applyRoleFilter($query);
@@ -599,32 +459,27 @@ class AppleSalesController extends Controller
         $user = Auth::user();
         $role_id = $user->role ?? null;
         $selectedEmpName = $user->name ?? '';
-
+        $loggedInUserName = $user->name;
         if ($role_id == 1) {
 
             $saleEmpNames = DB::table('users')
-                ->select('name', 'id')
+                ->select('id', 'name')
                 ->orderBy('name')
                 ->get();
         } else {
-            // ✅ Non-admin users
+
             $user_id = $user->id;
 
-            $assigned = DB::table('user_assigned')
-                ->where('user', $user_id)
-                ->value('assigned_user');
-
-            $assigned_ids = [$user_id];
-
-            if (!empty($assigned)) {
-
-                $assigned_ids = array_merge($assigned_ids, explode(',', $assigned));
-            }
+            $assigned_ids = [];
+            $this->getAllAssignedUsers($user_id, $assigned_ids);
 
             $saleEmpNames = DB::table('users')
-                ->select('name', 'id')
+                ->select('id', 'name')
                 ->whereIn('id', $assigned_ids)
+                ->orderBy('name')
                 ->get();
+
+            $selectedEmpName = $loggedInUserName;
         }
 
         // dd($saleEmpNames);
@@ -756,28 +611,21 @@ class AppleSalesController extends Controller
 
             // Role Filters
 
-            $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
-
             if (!($role_id == 1 || $user->name === 'B. Ravi-AMP')) {
 
-                if (!empty($assigned) && !empty($assigned->assigned_user)) {
+                // Full recursive downline hierarchy, self included
+                $assigned_ids = [];
+                $this->getAllAssignedUsers($user_id, $assigned_ids);
 
-                    $assigned_ids = explode(',', $assigned->assigned_user);
-                    $assigned_ids[] = $user_id; // include self
-
-                    $query->whereIn('checkins.user_id', $assigned_ids);
-                } else {
-                    // No assigned users → self only
-                    $query->where('checkins.user_id', $user_id);
-                }
+                $query->whereIn('checkins.user_id', $assigned_ids);
             }
 
             // Search Filter
             if (!empty($request->search)) {
                 $searchTerm = '%' . $request->search . '%';
                 $query->where(function ($q) use ($searchTerm) {
-                    $q->where('customer_code', 'LIKE', $searchTerm)
-                        ->orWhere('customer_name', 'LIKE', $searchTerm)
+                    $q->where('checkins.customer_code', 'LIKE', $searchTerm)
+                        ->orWhere('checkins.customer_name', 'LIKE', $searchTerm)
                         ->orWhere('checkins.address', 'LIKE', $searchTerm);
                 });
             }

@@ -272,7 +272,10 @@ class SapReportData extends Controller
     {
         set_time_limit(0);
         $today = date('Ymd');
+
         $sql = "EXEC Sales_TOPBOTTOM_WEB '20240401', '$today'";
+
+        // $sql = "EXEC Sales_TOPBOTTOM_WEB_NEW '20260101', '$today'";
 
         // echo "<print>";
         // print_r($sql);
@@ -281,8 +284,7 @@ class SapReportData extends Controller
         try {
             $data = DB::connection('sqlsrv')->select($sql);
 
-            // echo "<print>";
-            // print_r($data);
+            // echo json_encode($data, JSON_PRETTY_PRINT);
             // exit;
 
             if ($data) {

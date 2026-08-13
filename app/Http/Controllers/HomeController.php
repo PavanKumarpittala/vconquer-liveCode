@@ -375,83 +375,67 @@ class HomeController extends Controller
         $closed_lost = DB::table('opportunities')->where('status_id', 15)->count();
         $closed_abandoded = DB::table('opportunities')->where('status_id', 16)->count();
 
-        //--------------------------22-11-2025---Sap Open Orders Count-----------------------------------------------
-
-        $sap_open_orders_count = DB::table('sap_open_orders')->count();
-
-        //$sap_open_orders_sum = DB::table('sap_open_orders')->sum('DocTotal');
-        $sap_open_orders_sum = DB::table('sap_open_orders')->sum('NetAmount');
-
-
-
-
-
         //---------------------------TARGET-ACHEVEMENTS-----------------------------------------------
-
-        // Step 1: Recursive function to get all users under a manager
-        function getAllAssignedUserIds($userId, &$visited = [])
-        {
-            if (in_array($userId, $visited)) return [];
-
-            $visited[] = $userId;
-
-            $assigned = DB::table('user_assigned')->where('user', $userId)->value('assigned_user');
-
-            $childIds = [];
-            if ($assigned) {
-                $children = array_map('intval', explode(',', $assigned));
-                $childIds = $children;
-
-                foreach ($children as $childId) {
-                    $childIds = array_merge($childIds, getAllAssignedUserIds($childId, $visited));
-                }
-            }
-
-            return $childIds;
-        }
-
-
+        // Full recursive downline from user_assigned (shared helper — same tree as reports)
         if ($roleId == 1 || $roleId == 6) {
-
+            $user_ids = DB::table('users')->pluck('id')->toArray();
             $user_names = DB::table('users')->pluck('name')->toArray();
         } else {
-            $user_ids = [$loggedInUserId];
-
-            $assigned = DB::table('user_assigned')
-                ->where('user', $loggedInUserId)
-                ->first();
-
-            if ($assigned) {
-                $assigned_ids = explode(',', $assigned->assigned_user);
-                foreach ($assigned_ids as $aid) {
-                    $user_ids = array_merge($user_ids, getAllAssignedUserIds((int)$aid));
-                }
-
-                $user_ids = array_merge($user_ids, $assigned_ids);
-            }
-
-            $user_ids = array_merge($user_ids, [$loggedInUserId]);
-            $user_ids = array_values(array_unique($user_ids));
-
-            // Get user names for the final query
-            $user_names = DB::table('users')
-                ->whereIn('id', $user_ids)
-                ->pluck('name')
-                ->toArray();
+            $user_ids = get_hierarchy_user_ids($loggedInUserId);
+            $user_names = get_hierarchy_user_names($loggedInUserId);
         }
 
-        // Step 3: Final sales query
+        // Keep sales hierarchy separate so outstanding block does not overwrite it
+        $sales_hierarchy_ids = $user_ids;
+        $sales_hierarchy_names = $user_names;
+        $normalized_sales_names = normalize_hierarchy_names($sales_hierarchy_names);
+
+        //--------------------------22-11-2025---Sap Open Orders (hierarchy-wise)-----------------------------------------------
+        // Admin (role 1 or 6) → all orders; others → only their recursive downline (by SalesEmployeeName)
+        $sap_open_orders_count = DB::table('sap_open_orders')
+            ->when(!($roleId == 1 || $roleId == 6), function ($q) use ($normalized_sales_names) {
+                $q->whereIn(DB::raw('LOWER(TRIM(SalesEmployeeName))'), $normalized_sales_names);
+            })
+            ->count();
+
+        $sap_open_orders_sum = DB::table('sap_open_orders')
+            ->when(!($roleId == 1 || $roleId == 6), function ($q) use ($normalized_sales_names) {
+                $q->whereIn(DB::raw('LOWER(TRIM(SalesEmployeeName))'), $normalized_sales_names);
+            })
+            ->sum('NetAmount');
+
+        //--------------------------END-----------------------------------------------
+
+        // MTD range — same window the SAP Sales Report should use (month start → today end-of-day)
+        $mtdStart = Carbon::now()->startOfMonth()->startOfDay()->toDateTimeString();
+        $mtdEnd   = Carbon::now()->endOfDay()->toDateTimeString();
+
+        // Invoice − Return from sap_sales_ct_ait (NO join to users — duplicate names inflate SUM)
         $monthlyTarget = DB::table('sap_sales_ct_ait')
-            ->leftJoin('users', 'users.name', '=', 'sap_sales_ct_ait.SlpName')
             ->select(DB::raw('
-                                        SUM(CASE WHEN sap_sales_ct_ait.Type = "Sales Invoice" THEN sap_sales_ct_ait.LineTotal ELSE 0 END)
-                                        -
-                                        SUM(CASE WHEN sap_sales_ct_ait.Type = "Sales Return" THEN sap_sales_ct_ait.LineTotal ELSE 0 END)
-                                        AS total_amount
-                                    '))
-            ->whereIn(DB::raw('LOWER(TRIM(SlpName))'), array_map('strtolower', array_map('trim', $user_names)))
-            ->whereRaw("MONTH(`DocDate`) = MONTH(CURDATE())")
-            ->whereRaw("`DocDate` BETWEEN '2025-04-01' AND CURDATE()")
+        SUM(
+            CASE 
+                WHEN Type = "Sales Invoice" 
+                THEN LineTotal 
+                ELSE 0 
+            END
+        )
+        -
+        SUM(
+            CASE 
+                WHEN Type = "Sales Return" 
+                THEN LineTotal 
+                ELSE 0 
+            END
+        ) AS total_amount
+    '))
+            ->when(!($roleId == 1 || $roleId == 6), function ($query) use ($normalized_sales_names) {
+                $query->whereIn(
+                    DB::raw('LOWER(TRIM(SlpName))'),
+                    $normalized_sales_names
+                );
+            })
+            ->whereBetween('DocDate', [$mtdStart, $mtdEnd])
             ->first();
 
         $totalMonthlySales = $monthlyTarget->total_amount ?? 0;
@@ -459,16 +443,16 @@ class HomeController extends Controller
         // echo "💰 Manager-Level Total Sales: ₹" . indian_number_format($totalMonthlySales, 2);
 
         $monthlyWiseSalesData = DB::table('sap_sales_ct_ait')
-            ->leftJoin('users', 'users.name', '=', 'sap_sales_ct_ait.SlpName')
             ->selectRaw('
                                     MONTHNAME(DocDate) AS month_name, 
                                     YEAR(DocDate) AS year_name,
-                                    SUM(CASE WHEN sap_sales_ct_ait.Type = "Sales Invoice" THEN sap_sales_ct_ait.LineTotal ELSE 0 END) -
-                                    SUM(CASE WHEN sap_sales_ct_ait.Type = "Sales Return" THEN sap_sales_ct_ait.LineTotal ELSE 0 END) AS total_amount
+                                    SUM(CASE WHEN Type = "Sales Invoice" THEN LineTotal ELSE 0 END) -
+                                    SUM(CASE WHEN Type = "Sales Return" THEN LineTotal ELSE 0 END) AS total_amount
                                 ')
-            ->whereIn(DB::raw('LOWER(TRIM(SlpName))'), array_map(fn($name) => strtolower(trim($name)), $user_names))
-            ->whereYear('DocDate', now()->year)
-            ->whereMonth('DocDate', now()->month)
+            ->when(!($roleId == 1 || $roleId == 6), function ($query) use ($normalized_sales_names) {
+                $query->whereIn(DB::raw('LOWER(TRIM(SlpName))'), $normalized_sales_names);
+            })
+            ->whereBetween('DocDate', [$mtdStart, $mtdEnd])
             ->groupBy(DB::raw('YEAR(DocDate), MONTH(DocDate), MONTHNAME(DocDate)'))
             ->orderBy(DB::raw('YEAR(DocDate), MONTH(DocDate)'), 'ASC')
             ->get();
@@ -476,19 +460,19 @@ class HomeController extends Controller
         // echo "💰 Manager-Level Monthly Wise Sales: ₹" .$monthlyWiseSalesData;exit;
         //--------------------------------Monthly-top-line-bottom line---------------------------------
         $monthlytop_bottom_line_sales = DB::table('top_bottom_line_sales')
-            ->leftJoin('users', 'users.name', '=', 'top_bottom_line_sales.SlpName')
             ->selectRaw('
                                     MONTHNAME(DocDate) AS month_name, 
                                     YEAR(DocDate) AS year_name,
                                     SUM(top_line) as top_line_sum,
                                   MAX(bottom_line) as bottom_line_target,
                                     SUM(Final_GP) as bottom_line_achevement,
-                                    SUM(CASE WHEN top_bottom_line_sales.Type = "Sales Invoice" THEN top_bottom_line_sales.LineTotal ELSE 0 END) -
-                                    SUM(CASE WHEN top_bottom_line_sales.Type = "Sales Return" THEN top_bottom_line_sales.LineTotal ELSE 0 END) AS total_amount
+                                    SUM(CASE WHEN Type = "Sales Invoice" THEN LineTotal ELSE 0 END) -
+                                    SUM(CASE WHEN Type = "Sales Return" THEN LineTotal ELSE 0 END) AS total_amount
                                 ')
-            ->whereIn(DB::raw('LOWER(TRIM(SlpName))'), array_map(fn($name) => strtolower(trim($name)), $user_names))
-            ->whereYear('DocDate', now()->year)
-            ->whereMonth('DocDate', now()->month)
+            ->when(!($roleId == 1 || $roleId == 6), function ($query) use ($normalized_sales_names) {
+                $query->whereIn(DB::raw('LOWER(TRIM(SlpName))'), $normalized_sales_names);
+            })
+            ->whereBetween('DocDate', [$mtdStart, $mtdEnd])
             ->groupBy(DB::raw('YEAR(DocDate), MONTH(DocDate), MONTHNAME(DocDate)'))
             ->orderBy(DB::raw('YEAR(DocDate), MONTH(DocDate)'), 'ASC')
             ->get();
@@ -522,7 +506,6 @@ class HomeController extends Controller
 
         // Query DB
         $QuarterlyWiseSalesData = DB::table('sap_sales_ct_ait')
-            ->leftJoin('users', 'users.name', '=', 'sap_sales_ct_ait.SlpName')
             ->selectRaw('
                                             YEAR(DocDate) AS year_name,
                                             CASE 
@@ -532,10 +515,12 @@ class HomeController extends Controller
                                                 WHEN MONTH(DocDate) IN (1,2,3) THEN "Q4"
                                             END AS quarter_name,
                                             MONTHNAME(DocDate) AS month_name,
-                                            SUM(CASE WHEN sap_sales_ct_ait.Type = "Sales Invoice" THEN sap_sales_ct_ait.LineTotal ELSE 0 END) -
-                                            SUM(CASE WHEN sap_sales_ct_ait.Type = "Sales Return" THEN sap_sales_ct_ait.LineTotal ELSE 0 END) AS total_amount
+                                            SUM(CASE WHEN Type = "Sales Invoice" THEN LineTotal ELSE 0 END) -
+                                            SUM(CASE WHEN Type = "Sales Return" THEN LineTotal ELSE 0 END) AS total_amount
                                         ')
-            ->whereIn(DB::raw('LOWER(TRIM(SlpName))'), array_map('strtolower', array_map('trim', $user_names)))
+            ->when(!($roleId == 1 || $roleId == 6), function ($query) use ($normalized_sales_names) {
+                $query->whereIn(DB::raw('LOWER(TRIM(SlpName))'), $normalized_sales_names);
+            })
             ->whereYear('DocDate', $currentYear)
             ->whereRaw("
                                             CASE 
@@ -572,7 +557,6 @@ class HomeController extends Controller
 
         //-------------------------------Quarterly wise top bottom wise sales data----------------------------------------
         $QuarterlyWisetop_bottom_SalesData = DB::table('top_bottom_line_sales')
-            ->leftJoin('users', 'users.name', '=', 'top_bottom_line_sales.SlpName')
             ->selectRaw('
                                                 YEAR(DocDate) AS year_name,
                                                  SUM(top_line) as top_line_sum,
@@ -585,10 +569,12 @@ class HomeController extends Controller
                                                     WHEN MONTH(DocDate) IN (1,2,3) THEN "Q4"
                                                 END AS quarter_name,
                                                 MONTHNAME(DocDate) AS month_name,
-                                                SUM(CASE WHEN top_bottom_line_sales.Type = "Sales Invoice" THEN top_bottom_line_sales.LineTotal ELSE 0 END) -
-                                                SUM(CASE WHEN top_bottom_line_sales.Type = "Sales Return" THEN top_bottom_line_sales.LineTotal ELSE 0 END) AS total_amount
+                                                SUM(CASE WHEN Type = "Sales Invoice" THEN LineTotal ELSE 0 END) -
+                                                SUM(CASE WHEN Type = "Sales Return" THEN LineTotal ELSE 0 END) AS total_amount
                                             ')
-            ->whereIn(DB::raw('LOWER(TRIM(SlpName))'), array_map('strtolower', array_map('trim', $user_names)))
+            ->when(!($roleId == 1 || $roleId == 6), function ($query) use ($normalized_sales_names) {
+                $query->whereIn(DB::raw('LOWER(TRIM(SlpName))'), $normalized_sales_names);
+            })
             ->whereYear('DocDate', $currentYear)
             ->whereRaw("
                                                 CASE 
@@ -636,16 +622,17 @@ class HomeController extends Controller
         $currentFiscalYear = now()->month >= 4 ? now()->year . '-' . (now()->year + 1) : (now()->year - 1) . '-' . now()->year;
 
         $yearlyWiseSalesData = DB::table('sap_sales_ct_ait')
-            ->leftJoin('users', 'users.name', '=', 'sap_sales_ct_ait.SlpName')
             ->selectRaw('
                                         CASE 
                                             WHEN MONTH(DocDate) >= 4 THEN CONCAT(YEAR(DocDate), "-", YEAR(DocDate) + 1) 
                                             ELSE CONCAT(YEAR(DocDate) - 1, "-", YEAR(DocDate))
                                         END AS fiscal_year,
-                                        SUM(CASE WHEN sap_sales_ct_ait.Type = "Sales Invoice" THEN sap_sales_ct_ait.LineTotal ELSE 0 END) -
-                                        SUM(CASE WHEN sap_sales_ct_ait.Type = "Sales Return" THEN sap_sales_ct_ait.LineTotal ELSE 0 END) AS total_amount
+                                        SUM(CASE WHEN Type = "Sales Invoice" THEN LineTotal ELSE 0 END) -
+                                        SUM(CASE WHEN Type = "Sales Return" THEN LineTotal ELSE 0 END) AS total_amount
                                     ')
-            ->whereIn(DB::raw('LOWER(TRIM(SlpName))'), array_map('strtolower', array_map('trim', $user_names)))
+            ->when(!($roleId == 1 || $roleId == 6), function ($query) use ($normalized_sales_names) {
+                $query->whereIn(DB::raw('LOWER(TRIM(SlpName))'), $normalized_sales_names);
+            })
             ->where(DB::raw("
                                         CASE 
                                             WHEN MONTH(DocDate) >= 4 THEN CONCAT(YEAR(DocDate), '-', YEAR(DocDate) + 1)
@@ -659,7 +646,6 @@ class HomeController extends Controller
         // echo "💰 Manager-Level Yearly Wise Sales: ₹" .$yearlyWiseSalesData;exit;
         //-------------------------------Yearly wise top bottom wise sales data----------------------------------------
         $yearlyWise_top_bottom_SalesData = DB::table('top_bottom_line_sales')
-            ->leftJoin('users', 'users.name', '=', 'top_bottom_line_sales.SlpName')
             ->selectRaw('
                                                         CASE 
                                                             WHEN MONTH(DocDate) >= 4 THEN CONCAT(YEAR(DocDate), "-", YEAR(DocDate) + 1) 
@@ -668,10 +654,12 @@ class HomeController extends Controller
                                                         SUM(top_line) as top_line_sum,
                                                        MAX(bottom_line) as bottom_line_target,
                                                         SUM(Final_GP) as bottom_line_achevement,
-                                                        SUM(CASE WHEN top_bottom_line_sales.Type = "Sales Invoice" THEN top_bottom_line_sales.LineTotal ELSE 0 END) -
-                                                        SUM(CASE WHEN top_bottom_line_sales.Type = "Sales Return" THEN top_bottom_line_sales.LineTotal ELSE 0 END) AS total_amount
+                                                        SUM(CASE WHEN Type = "Sales Invoice" THEN LineTotal ELSE 0 END) -
+                                                        SUM(CASE WHEN Type = "Sales Return" THEN LineTotal ELSE 0 END) AS total_amount
                                                     ')
-            ->whereIn(DB::raw('LOWER(TRIM(SlpName))'), array_map('strtolower', array_map('trim', $user_names)))
+            ->when(!($roleId == 1 || $roleId == 6), function ($query) use ($normalized_sales_names) {
+                $query->whereIn(DB::raw('LOWER(TRIM(SlpName))'), $normalized_sales_names);
+            })
             ->where(DB::raw("
                                                         CASE 
                                                             WHEN MONTH(DocDate) >= 4 THEN CONCAT(YEAR(DocDate), '-', YEAR(DocDate) + 1)
@@ -739,91 +727,43 @@ class HomeController extends Controller
         // echo "testing";print_r($BottomMonthlyTarget);exit;
 
         //--------------------------------------------------Over Dues Target------------------------------------------------
-
-        function getAllAssignedOverDuesUserIds($userId, &$visited = [])
-        {
-            if (in_array($userId, $visited)) return [];
-
-            $visited[] = $userId;
-
-            $assigned = DB::table('user_assigned')->where('user', $userId)->value('assigned_user');
-
-            $childIds = [];
-            if (!empty($assigned)) {
-                $children = array_map('intval', explode(',', $assigned));
-                foreach ($children as $childId) {
-                    if (!in_array($childId, $visited)) {
-                        $childIds[] = $childId;
-                        $childIds = array_merge($childIds, getAllAssignedOverDuesUserIds($childId, $visited));
-                    }
-                }
-            }
-            return array_values(array_unique($childIds));
-        }
-
-        // ✅ Initialize totals properly
+        // Same columns + same hierarchy scope as SapConsolidateReportJson:
+        // Total = SUM(Total), Due = SUM(DueAmount), Over Due = SUM(EMP_Over_Due_Amount)
         $Total_Amount_Sum = 0;
         $Due_Sum = 0;
         $EMP_Over_Amount_Sum = 0;
 
-        if ($roleId == 1) {
-            // ✅ Fetch the root user "B. Ravi-AMP"
-            $rootUser = DB::table('users')
-                ->whereRaw('LOWER(TRIM(name)) = LOWER(TRIM(?))', ['B. Ravi-AMP'])
-                ->first();
+        $outstandingQuery = DB::table('sap_consolidated_report')
+            ->selectRaw('
+                COALESCE(SUM(Total), 0) as total_amount_sum,
+                COALESCE(SUM(DueAmount), 0) as due_sum,
+                COALESCE(SUM(EMP_Over_Due_Amount), 0) as emp_over_due_sum
+            ');
 
-            if (!$rootUser) {
-                return response()->json(['error' => 'Root user "B. Ravi-AMP" not found.']);
-            }
-
-            // ✅ Fetch all assigned users under "B. Ravi-AMP"
-            $user_ids = array_merge([$rootUser->id], getAllAssignedOverDuesUserIds($rootUser->id));
+        // Match consolidate report admin gate exactly
+        if ($roleId == 1 || $roleId == 6 || $logginedUserName == 'B. Ravi-AMP') {
+            // Admin / special users → all outstanding rows (same as consolidate report with no filters)
         } else {
-            // ✅ Fetch assigned users for regular users
-            $user_ids = [$loggedInUserId];
-
-            $assigned = DB::table('user_assigned')->where('user', $loggedInUserId)->value('assigned_user');
-            if (!empty($assigned)) {
-                $assigned_ids = array_map('intval', explode(',', $assigned));
-                foreach ($assigned_ids as $aid) {
-                    $user_ids = array_merge($user_ids, getAllAssignedOverDuesUserIds($aid));
-                }
-                $user_ids = array_merge($user_ids, $assigned_ids);
+            $outstanding_user_names = get_hierarchy_user_names($loggedInUserId);
+            $normalized_outstanding_names = normalize_hierarchy_names($outstanding_user_names);
+            if (!empty($normalized_outstanding_names)) {
+                $outstandingQuery->whereIn(
+                    DB::raw('LOWER(TRIM(SalesEmployee))'),
+                    $normalized_outstanding_names
+                );
+            } else {
+                $outstandingQuery->whereRaw('1 = 0');
             }
         }
 
-        // ✅ Ensure unique user IDs
-        $user_ids = array_values(array_unique($user_ids));
-        $user_names = DB::table('users')->whereIn('id', $user_ids)->pluck('name')->toArray();
+        $outstandingTotals = $outstandingQuery->first();
+        $Total_Amount_Sum = $outstandingTotals->total_amount_sum ?? 0;
+        $Due_Sum = $outstandingTotals->due_sum ?? 0;
+        $EMP_Over_Amount_Sum = $outstandingTotals->emp_over_due_sum ?? 0;
 
-        // 🔁 Calculate totals across all users
-        foreach ($user_names as $userName) {
-            $total = DB::table('sap_consolidated_report')
-                ->select(DB::raw('SUM(Total) as total_amount_sum'))
-                ->whereRaw('LOWER(TRIM(SalesEmployee)) = LOWER(TRIM(?))', [$userName])
-                ->first();
-
-            $due = DB::table('sap_consolidated_report')
-                ->select(DB::raw('SUM(DueAmount) as due_sum'))
-                ->whereRaw('LOWER(TRIM(SalesEmployee)) = LOWER(TRIM(?))', [$userName])
-                ->first();
-
-            $emp_over_due = DB::table('sap_consolidated_report')
-                ->select(DB::raw('SUM(EMP_Over_Due_Amount) as emp_over_due_amount'))
-                ->whereRaw('LOWER(TRIM(SalesEmployee)) = LOWER(TRIM(?))', [$userName])
-                ->first();
-
-            // ✅ Accumulate totals safely
-            $Total_Amount_Sum += $total->total_amount_sum ?? 0;
-            $Due_Sum += $due->due_sum ?? 0;
-            $EMP_Over_Amount_Sum += $emp_over_due->emp_over_due_amount ?? 0;
-        }
-
-
-        // ✅ Debugging Output (if needed)
-        // echo "Total Amount Sum: " . $Total_Amount_Sum;
-        // echo "Due Sum: " . $Due_Sum;
-        // echo "EMP Over Amount Sum: " . $EMP_Over_Amount_Sum; exit;
+        // Keep $user_names as sales hierarchy for later widgets
+        $user_names = $sales_hierarchy_names;
+        $user_ids = $sales_hierarchy_ids;
 
         //----------------------------------------------27-05-2025--------------------------------------
 
@@ -1019,31 +959,20 @@ class HomeController extends Controller
         // exit;
 
         //-------------------------10-07-2025-----------------------------------------------------------------------------
-        $user_data_id = DB::table('users')
-            ->where('sales_emp_code', $user_slp_code)
-            ->value('id');
-        $assigned_ids = [];
+        // Full recursive hierarchy — same as WarrantyReportJson (roles 1/6 see all)
+        $warranty_hierarchy_ids = ($role_id == 1 || $role_id == 6)
+            ? DB::table('users')->pluck('id')->toArray()
+            : get_hierarchy_user_ids($loggedInUserId);
 
-        if ($role_id != 1) {
-            $assigned = DB::table('user_assigned')
-                ->where('user', $user_data_id)
-                ->first();
-
-            if ($assigned && !empty($assigned->assigned_user)) {
-                $assigned_ids = explode(',', $assigned->assigned_user);
-            }
-            $assigned_ids[] = $user_data_id;
-        }
         $refresh_reports = DB::table('fresh_report_status as frs')
-            ->leftJoin('warranty_refresh_report as sca', function ($join) use ($role_id, $assigned_ids) {
+            ->leftJoin('warranty_refresh_report as sca', function ($join) use ($role_id, $warranty_hierarchy_ids) {
                 $join->on('frs.id', '=', 'sca.warranty_report_status');
 
-                if ($role_id != 1) {
-
-                    $join->whereIn('sca.sales_employee_code', function ($query) use ($assigned_ids) {
+                if (!($role_id == 1 || $role_id == 6)) {
+                    $join->whereIn('sca.sales_employee_code', function ($query) use ($warranty_hierarchy_ids) {
                         $query->select('sales_emp_code')
                             ->from('users')
-                            ->whereIn('id', $assigned_ids);
+                            ->whereIn('id', $warranty_hierarchy_ids);
                     });
                 }
             })
@@ -1062,33 +991,15 @@ class HomeController extends Controller
         // echo "<pre>";print_r($refresh_reports);exit;
 
         //-------------------------------16-08-2025---------Monthly Wise Data NEW Account Details Reports-------------------------------------------------
-        $user_data_id = DB::table('users')
-            ->where('sales_emp_code', $user_slp_code)
-            ->value('id');
-
-        $assigned_ids = [];
-
-        if ($role_id != 1) { // not admin
-            $assigned = DB::table('user_assigned')
-                ->where('user', $user_data_id)
-                ->first();
-
-            if ($assigned && !empty($assigned->assigned_user)) {
-                $assigned_ids = explode(',', $assigned->assigned_user);
-            }
-
-            // Always include current user
-            $assigned_ids[] = $user_data_id;
-        }
-
+        // Match AccountDetailsReportJson: recursive hierarchy by sales_emp_name (not user ids in sales_emp_code)
         $monthly_account_details_report = DB::table('account_details_report as acd')
             ->select(
                 DB::raw('MONTHNAME(acd.bp_create_date) as month_name'),
                 DB::raw('YEAR(acd.bp_create_date) as year_name'),
                 DB::raw('COUNT(*) as total_records')
             )
-            ->when($role_id != 1, function ($query) use ($assigned_ids) {
-                return $query->whereIn('acd.sales_emp_code', $assigned_ids);
+            ->when(!($role_id == 1 || $role_id == 6), function ($query) use ($normalized_sales_names) {
+                return $query->whereIn(DB::raw('LOWER(TRIM(acd.sales_emp_name))'), $normalized_sales_names);
             })
             ->whereYear('acd.bp_create_date', now()->year)
             ->whereMonth('acd.bp_create_date', now()->month)
@@ -1136,10 +1047,12 @@ class HomeController extends Controller
                 DB::raw("YEAR(bp_create_date) as year_name"),
                 DB::raw("COUNT(*) as total_records")
             )
-            ->whereIn(
-                DB::raw('LOWER(TRIM(sales_emp_name))'),
-                array_map('strtolower', array_map('trim', $user_names))
-            )
+            ->when(!($role_id == 1 || $role_id == 6), function ($query) use ($normalized_sales_names) {
+                $query->whereIn(
+                    DB::raw('LOWER(TRIM(sales_emp_name))'),
+                    $normalized_sales_names
+                );
+            })
             ->whereYear('bp_create_date', $currentYear)
             ->whereRaw("
         CASE 
@@ -1182,7 +1095,9 @@ class HomeController extends Controller
         $endDate   = \Carbon\Carbon::create($endFiscalYear, 3, 31)->endOfDay();
 
         $count = DB::table('account_details_report')
-            ->whereIn(DB::raw('LOWER(TRIM(sales_emp_name))'), array_map('strtolower', array_map('trim', $user_names)))
+            ->when(!($role_id == 1 || $role_id == 6), function ($query) use ($normalized_sales_names) {
+                $query->whereIn(DB::raw('LOWER(TRIM(sales_emp_name))'), $normalized_sales_names);
+            })
             ->whereBetween('bp_create_date', [$startDate, $endDate])
             ->count();
 

@@ -5,18 +5,17 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-1">
-                        <button type="button" class="btn btn-inverse-dark btn-icon"
-                            onclick="window.location.href='{{ url('sap-webid-customers') }}'">
+                        <button type="button" class="btn btn-inverse-dark btn-icon" onclick="window.location.href='{{ url('sap-webid-customers') }}'">
                             <i class="ti-arrow-circle-left"></i>
                         </button>
 
                         {{-- <a href="{{ url('sap-webid-customers')}}" class="btn btn-inverse-dark btn-icon">
                             <i class="ti-arrow-circle-left"></i></a> --}}
-                        {{-- onclick="history.back()" --}}
+                            {{-- onclick="history.back()" --}}
                     </div>
                     <div class="col-md-3">
                         <h4 class="card-title company-heading">
-                            {{ $commonName }} - {{ $cust->card_code }}
+                            {{ $commonName }} - {{ $cust->card_code}}
                         </h4>
                     </div>
                     <div class="col-md-8">
@@ -28,24 +27,13 @@
                                     <div class="form-group">
                                         <label for="lead_status">Lead Status</label>
                                         <select class="form-control" name="lead_status" id="lead_status">
-                                            <option value="assigned" {{ empty($cust->lead_status) ? 'selected' : '' }}>
-                                                Assigned</option>
-                                            <option value="convert-to-customer"
-                                                {{ $cust->lead_status == 'convert-to-customer' ? 'selected' : '' }}>Convert
-                                                to Customer</option>
-                                            <option value="user assigned"
-                                                {{ $cust->lead_status == 'user assigned' ? 'selected' : '' }}>User Assigned
-                                            </option>
-                                            <option value="rejected"
-                                                {{ $cust->lead_status == 'rejected' ? 'selected' : '' }}>Rejected</option>
-                                            <option value="future proposal"
-                                                {{ $cust->lead_status == 'future proposal' ? 'selected' : '' }}>Future
-                                                Proposal</option>
-                                            <option value="hold" {{ $cust->lead_status == 'hold' ? 'selected' : '' }}>Hold
-                                            </option>
-                                            <option value="negotiation"
-                                                {{ $cust->lead_status == 'negotiation' ? 'selected' : '' }}>Negotiation
-                                            </option>
+                                            <option value="assigned" {{ empty($cust->lead_status) ? 'selected' : '' }}>Assigned</option>
+                                            <option value="convert-to-customer" {{ $cust->lead_status == 'convert-to-customer' ? 'selected' : '' }}>Convert to Customer</option>
+                                            <option value="user assigned" {{ $cust->lead_status == 'user assigned' ? 'selected' : '' }}>User Assigned</option>
+                                            <option value="rejected" {{ $cust->lead_status == 'rejected' ? 'selected' : '' }}>Rejected</option>
+                                            <option value="future proposal" {{ $cust->lead_status == 'future proposal' ? 'selected' : '' }}>Future Proposal</option>
+                                            <option value="hold" {{ $cust->lead_status == 'hold' ? 'selected' : '' }}>Hold</option>
+                                            <option value="negotiation" {{ $cust->lead_status == 'negotiation' ? 'selected' : '' }}>Negotiation</option>
                                         </select>
                                     </div>
                                 </div>
@@ -111,25 +99,22 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-12">
-                        <h4 class="card-title">Addresses <a href="#update-address-card" onclick="displayNewForm('address')"
-                                style="margin-left:800px" type="button" class="btn btn-success btn-sm" id="edit-button"><i
-                                    class="ti-pencil-alt"></i>
-                                &nbsp;New</a></h4>
+                        <h4 class="card-title">Addresses  <a href="#update-address-card" onclick="displayNewForm('address')" style="margin-left:800px" type="button"
+                            class="btn btn-success btn-sm" id="edit-button"><i class="ti-pencil-alt"></i>
+                            &nbsp;New</a></h4>
                         <div class="table-responsive">
-                            <table id="branch_table" class="table dataTable no-footer small-padding">
+                            <table id="branch_table" class="table dataTable no-footer small-padding" >
                                 <thead>
                                     <tr role="row">
                                         <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 32px;">S.No
                                         </th>
                                         {{-- <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 68px;">DBName
                                         </th> --}}
-                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 66px;">
-                                            Address Type
+                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 66px;">Address Type
                                         </th>
                                         {{-- <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 66px;">Address
                                         </th> --}}
-                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 49px;">
-                                            Street
+                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 49px;">Street
                                         </th>
                                         <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 70px;">
                                             Block</th>
@@ -139,36 +124,33 @@
                                         </th>
                                         <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 98px;">
                                             State</th>
-                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 29px;">
-                                            GST Registration No
+                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 29px;">GST Registration No
                                         </th>
                                         {{-- <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 82px;">GST Status --}}
                                         </th>
-                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 82px;">
-                                            Status
+                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 82px;">Status
                                         </th>
                                     </tr>
                                 </thead>
                                 @isset($customerAddresses)
-                                    <tbody>
-                                        @foreach ($customerAddresses as $address)
-                                            <tr role="row" class="odd">
-                                                <td>{{ $loop->index + 1 }} <a href="#update-address-card"
-                                                        onclick="editAddress('{{ $address->id }}')">Edit</a></td>
-                                                {{-- <td>{{ $address->db_name}} </td> --}}
-                                                <td>{{ $address->adres_type }} </td>
-                                                {{-- <td>{{ $address->address}} </td> --}}
-                                                <td>{{ $address->street }} </td>
-                                                <td>{{ $address->block }} </td>
-                                                <td>{{ $address->zip_code }} </td>
-                                                <td>{{ $address->city }} </td>
-                                                <td>{{ $address->state }} </td>
-                                                <td>{{ $address->gst_regn_no }} </td>
-                                                {{-- <td>{{ $address->gst_status}} </td> --}}
-                                                <td>{{ $address->active }} </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
+                                <tbody>
+                                    @foreach ($customerAddresses as $address)
+                                    <tr role="row" class="odd">
+                                        <td>{{ $loop->index + 1 }} <a href="#update-address-card" onclick="editAddress('{{ $address->id }}')">Edit</a></td>
+                                        {{-- <td>{{ $address->db_name}} </td> --}}
+                                        <td>{{ $address->adres_type}} </td>
+                                        {{-- <td>{{ $address->address}} </td> --}}
+                                        <td>{{ $address->street}} </td>
+                                        <td>{{ $address->block}} </td>
+                                        <td>{{ $address->zip_code}} </td>
+                                        <td>{{ $address->city}} </td>
+                                        <td>{{ $address->state}} </td>
+                                        <td>{{ $address->gst_regn_no}} </td>
+                                        {{-- <td>{{ $address->gst_status}} </td> --}}
+                                        <td>{{ $address->active}} </td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
                                 @endisset
                             </table>
                         </div>
@@ -182,24 +164,20 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-12">
-                        <h4 class="card-title">Contacts <a href="#update-contact-card"
-                                onclick="displayNewForm('contact')" style="margin-left:800px" type="button"
-                                class="btn btn-success btn-sm" id="edit-button"><i class="ti-pencil-alt"></i>
-                                &nbsp;New</a></h4>
+                        <h4 class="card-title">Contacts <a href="#update-contact-card" onclick="displayNewForm('contact')" style="margin-left:800px" type="button"
+                            class="btn btn-success btn-sm" id="edit-button"><i class="ti-pencil-alt"></i>
+                            &nbsp;New</a></h4>
                         <div class="table-responsive">
-                            <table id="branch_table" class="table dataTable no-footer small-padding">
+                            <table id="branch_table" class="table dataTable no-footer small-padding" >
                                 <thead>
                                     <tr role="row">
-                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 32px;">
-                                            S.No
+                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 32px;">S.No
                                         </th>
                                         {{-- <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 68px;">DBName
                                         </th> --}}
-                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 66px;">
-                                            CardCode
+                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 66px;">CardCode
                                         </th>
-                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 49px;">
-                                            Name
+                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 49px;">Name
                                         </th>
                                         {{-- <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 70px;">
                                             FirstName</th>
@@ -209,17 +187,13 @@
                                         </th> --}}
                                         <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 98px;">
                                             Designation</th>
-                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 29px;">
-                                            Tel1
+                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 29px;">Tel1
                                         </th>
-                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 82px;">
-                                            Cellular
+                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 82px;">Cellular
                                         </th>
-                                        <th class="sorting_disabled" rowspan="1" colspan="1"
-                                            style="width: 194px;">Email
+                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 194px;">Email
                                         </th>
-                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 43px;">
-                                            Status
+                                        <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 43px;">Status
                                         </th>
                                         {{-- <th class="sorting_disabled" rowspan="1" colspan="1" style="width: 87px;">Created
                                             Date</th>
@@ -229,23 +203,22 @@
                                 </thead>
                                 <tbody>
                                     @foreach ($customerContacts as $contact)
-                                        <tr role="row" class="odd">
-                                            <td>{{ $loop->index + 1 }} <a href="#update-contact-card"
-                                                    onclick="editContact('{{ $contact->id }}')">Edit</a></td>
-                                            {{-- <td>{{ $contact->db_name}} </td> --}}
-                                            <td>{{ $contact->card_code }} </td>
-                                            <td>{{ $contact->name }} </td>
-                                            {{-- <td>{{ $contact->first_name}} </td>
+                                    <tr role="row" class="odd">
+                                        <td>{{ $loop->index + 1 }} <a href="#update-contact-card" onclick="editContact('{{ $contact->id }}')">Edit</a></td>
+                                        {{-- <td>{{ $contact->db_name}} </td> --}}
+                                        <td>{{ $contact->card_code}} </td>
+                                        <td>{{ $contact->name}} </td>
+                                        {{-- <td>{{ $contact->first_name}} </td>
                                         <td>{{ $contact->middle_name}} </td>
                                         <td>{{ $contact->last_name}} </td> --}}
-                                            <td>{{ $contact->designation }} </td>
-                                            <td>{{ $contact->tel1 }} </td>
-                                            <td>{{ $contact->cellolar }} </td>
-                                            <td>{{ $contact->e_mail_l }} </td>
-                                            <td>{{ $contact->active }} </td>
-                                            {{-- <td>{{ $contact->create_date}} </td>
+                                        <td>{{ $contact->designation}} </td>
+                                        <td>{{ $contact->tel1}} </td>
+                                        <td>{{ $contact->cellolar}} </td>
+                                        <td>{{ $contact->e_mail_l}} </td>
+                                        <td>{{ $contact->active}} </td>
+                                        {{-- <td>{{ $contact->create_date}} </td>
                                         <td>{{ $contact->create_ts}} </td> --}}
-                                        </tr>
+                                    </tr>
                                     @endforeach
                                 </tbody>
                             </table>
@@ -257,7 +230,7 @@
 
 
 
-        <div id="update-customer-card" class="card update-customer-card" style="display: none">
+        <div id="update-customer-card" class="card update-customer-card"  style="display: none">
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-12">
@@ -267,7 +240,7 @@
                                 class="btn btn-secondary" id="edit-button"><i class="ti-pencil-alt"></i>
                                 &nbsp;Edit</button> --}}
 
-                        </h4>
+                            </h4>
 
                         <!-- Edit button -->
                         <form id="update_pan_form" action="javascript:void(0)" method="POST">
@@ -278,7 +251,7 @@
                                         <label for="domain_update">Card Name:</label>
                                         <input type="text" class="form-control" id="card_name" name="card_name"
                                             value="{{ $cust->card_name }}"
-                                            @if ($cust->card_name) readonly @endif>
+                                            @if($cust->card_name) readonly @endif>
                                     </div>
                                 </div>
 
@@ -286,8 +259,7 @@
                                     <div class="form-group">
                                         <label for="domain_update">GST Registration No:</label>
                                         <input readonly type="text" class="form-control" id="gst_reg_no"
-                                            value="{{ isset($address->gst_regn_no) ? $address->gst_regn_no : '' }}"
-                                            name="gst_reg_no">
+                                        value="{{ isset($address->gst_regn_no) ? $address->gst_regn_no : '' }}" name="gst_reg_no">
                                     </div>
                                 </div>
 
@@ -295,7 +267,7 @@
                                     <div class="form-group">
                                         <label for="credit_days">Credit Days:</label>
                                         <select class="form-control" name="credit_days" id="credit_days"
-                                            data-live-search="true" @if (Auth::user()->role != 1) disabled @endif>
+                                            data-live-search="true" @if(Auth::user()->role != 1) disabled @endif>
                                             <option selected value="">Select Credit Days</option>
                                             @foreach ($credit_days as $scategory)
                                                 <option value="{{ $scategory->credit_days_numbers }}"
@@ -341,11 +313,11 @@
                                     <div class="form-group">
                                         <label for="domain_update">SalesEmpName:</label>
                                         <select class="form-control" name="sales_emp_name" id="sales_emp_name"
-                                            data-live-search="true" @if (Auth::user()->role != 1) disabled @endif>
+                                            data-live-search="true"
+                                            @if(Auth::user()->role != 1) disabled @endif>
                                             <option selected value="">Select SalesEmpName</option>
                                             @foreach ($saleEmpNames as $saleemp)
-                                                <option value="{{ $saleemp->id }}"
-                                                    @if ($saleemp->id == $salesemp) selected @endif>
+                                                <option value="{{ $saleemp->id }}" @if($saleemp->id == $salesemp) selected @endif>
                                                     {{ $saleemp->name }}
                                                 </option>
                                             @endforeach
@@ -378,7 +350,6 @@
                             {{ csrf_field() }}
                             <div class="row">
                                 <div class="col-md-4">
-                                    
                                     <div class="form-group">
                                         <label for="adres_type">Address Type:</label>
                                         <select required class="form-control input-sm" name="adres_type" id="adres_type">
@@ -394,8 +365,7 @@
                                     </div>
                                     <div class="form-group">
                                         <label for="category">GSTIN:</label>
-                                        <input required type="text" class="form-control" id="gst_regn_no"
-                                            name="gst_regn_no" placeholder="GSTIN">
+                                        <input required type="text" class="form-control" id="gst_regn_no" name="gst_regn_no" placeholder="GSTIN">
                                     </div>
 
                                     {{-- <div class="form-group adres-upd-option">
@@ -412,28 +382,28 @@
                                               <i class="input-helper"></i><i class="input-helper"></i></label>
                                             </div>
                                     </div> --}}
+
                                 </div>
                                 <div class="col-md-8">
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="subcategory">Country:</label>
-                                                <select required class="form-control" onchange="defaultGSTStateSection()"
-                                                    name="country" id="country" data-live-search="true">
+                                                <select required class="form-control" onchange="defaultGSTStateSection()" name="country"
+                                                    id="country" data-live-search="true">
                                                     <option selected value="">Select Country</option>
                                                     @foreach ($countries as $country)
-                                                        <option value="{{ $country->iso2 }}">{{ $country->name }}
+                                                        <option
+                                                          value="{{ $country->iso2 }}">{{ $country->name }}
                                                         </option>
                                                     @endForeach
                                                 </select>
                                             </div>
                                         </div>
-
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="category">State:</label>
-                                                <select required class="form-control" id="state" name="state"
-                                                    data-live-search="true">
+                                                <select required class="form-control" id="state" name="state" data-live-search="true">
                                                     <option selected value="">Select State</option>
                                                 </select>
                                             </div>
@@ -442,38 +412,35 @@
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="category">City:</label>
-                                                <input required type="text" class="form-control" id="city"
-                                                    name="city" placeholder="City">
+                                                <input required type="text" class="form-control" id="city" name="city"
+                                                    placeholder="City">
                                             </div>
                                         </div>
+
 
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="salesEmpName">ZipCode:</label>
-                                                <input required type="text" class="form-control" id="zip_code"
-                                                    name="zip_code" placeholder="ZipCode">
+                                                <input required type="text" class="form-control" id="zip_code" name="zip_code"
+                                                    placeholder="ZipCode">
                                             </div>
                                         </div>
-
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="card_name">Block:</label>
-                                                <input type="text" class="form-control" id="block" name="block"
-                                                    placeholder="Block">
+                                                <input type="text" class="form-control" id="block" name="block" placeholder="Block">
                                             </div>
                                         </div>
 
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="category">Status:</label>
-                                                <select class="form-control" id="status" name="status"
-                                                    data-live-search="true" required>
+                                                <select class="form-control" id="status" name="status" data-live-search="true">
                                                     <option value="Y">Active</option>
                                                     <option value="N">InActive</option>
                                                 </select>
                                             </div>
                                         </div>
-                                        
                                     </div>
                                 </div>
                             </div>
@@ -491,7 +458,7 @@
             </div>
         </div>
 
-        <div id="update-contact-card" class="card update-contact" style="display: none">
+        <div id="update-contact-card" class="card update-contact"  style="display: none">
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-12">
@@ -505,43 +472,37 @@
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label for="Name">Name:</label>
-                                        <input type="text" required class="form-control" id="name"
-                                            name="name" placeholder="Name">
+                                        <input type="text" required class="form-control" id="name" name="name" placeholder="Name">
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label for="Designation">Designation:</label>
-                                        <input required type="text" class="form-control" id="designation"
-                                            name="designation" placeholder="Designation">
+                                        <input required type="text" class="form-control" id="designation" name="designation" placeholder="Designation">
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label for="Name">Email:</label>
-                                        <input type="text" class="form-control" id="email" name="email"
-                                            placeholder="Email">
+                                        <input type="text" class="form-control" id="email" name="email" placeholder="Email">
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label for="Name">Contact No:</label>
-                                        <input required type="text" class="form-control" id="cellolar"
-                                            name="cellolar" placeholder="Contact No">
+                                        <input required type="text" class="form-control" id="cellolar" name="cellolar" placeholder="Contact No">
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label for="Name">Alternate No:</label>
-                                        <input type="text" class="form-control" id="tel1" name="tel1"
-                                            placeholder="Alternate No">
+                                        <input type="text" class="form-control" id="tel1" name="tel1" placeholder="Alternate No">
                                     </div>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label for="category">Status:</label>
-                                        <select class="form-control" id="contact_status" name="status"
-                                            data-live-search="true">
+                                        <select class="form-control" id="contact_status" name="status" data-live-search="true">
                                             <option value="Y">Active</option>
                                             <option value="N">InActive</option>
                                         </select>
@@ -644,11 +605,8 @@
                         });
                     }
                 },
-                "columns": [{
-                        "data": "id",
-                        "name": "id",
-                        "defaultContent": '-'
-                    },
+                "columns": [
+                    {"data": "id", "name": "id", "defaultContent": '-'},
                     // {
                     //     "data": null,
                     //     "defaultContent": '<button class="btn btn-info btn-sm toggle-details">Details</button>'
@@ -752,7 +710,8 @@
 
                 /* @validation rules
                 ------------------------------------------ */
-                rules: {},
+                rules: {
+                },
                 /* @validation error messages
                 ---------------------------------------------- */
 
@@ -764,10 +723,10 @@
                     if (!confirm('Are you sure to Submit?'))
                         return false;
 
-                    if ($("input[name='target_dbs[]']:checked").length === 0) {
-                        alert("Please select at least one target database.");
-                        return false;
-                    }
+                        if ($("input[name='target_dbs[]']:checked").length === 0) {
+                            alert("Please select at least one target database.");
+                            return false;
+                        }
 
                     $.ajax({
                         url: public_path + '/copy_customer_database',
@@ -787,7 +746,7 @@
                                     showConfirmButton: true,
                                     // timer: 1500
                                 });
-                                location.reload();
+                                 location.reload();
 
 
                                 // $('#branch_table').DataTable().ajax.reload();
@@ -853,7 +812,7 @@
                                     showConfirmButton: true,
                                     // timer: 1500
                                 });
-                                location.reload();
+                                 location.reload();
 
 
                                 // $('#branch_table').DataTable().ajax.reload();
@@ -931,11 +890,11 @@
                 }
             });
 
-            $('#lead_status').on('change', function() {
-                if ($("#update_lead_form").valid()) {
-                    $("#update_lead_form").submit();
-                }
-            });
+        $('#lead_status').on('change', function() {
+            if ($("#update_lead_form").valid()) {
+                $("#update_lead_form").submit();
+            }
+        });
 
 
 
@@ -979,7 +938,7 @@
                                     showConfirmButton: true,
                                     // timer: 1500
                                 });
-                                location.reload();
+                                 location.reload();
 
                             } else {
                                 swal("Error", result.message, "warning");
@@ -1036,7 +995,7 @@
                                     showConfirmButton: true,
                                     // timer: 1500
                                 });
-                                location.reload();
+                                 location.reload();
 
                             } else {
                                 swal("Error", result.message, "warning");
@@ -1081,7 +1040,7 @@
                         $('#cellular').val(result.customer.cellular);
                         $('#e_mail').val(result.customer.e_mail);
 
-                        // if (result.salesemp) {
+                          // if (result.salesemp) {
                         //     $('#sales_emp_name').val(result.salesemp).trigger('change');
                         // }
                         // let salesname = result.customer.sales_emp_name;
@@ -1110,105 +1069,105 @@
         }
 
         function editAddress(id) {
-            $('#update-address-card').show();
-            $('#update-customer-card').hide();
-            $('#update-contact-card').hide();
-            $('.adres-upd-option').show();
-            $('#update-address-card .card-title').html('Update Address');
+                $('#update-address-card').show();
+                $('#update-customer-card').hide();
+                $('#update-contact-card').hide();
+                $('.adres-upd-option').show();
+                $('#update-address-card .card-title').html('Update Address');
 
-            $('#address_id').val(id);
-            $.ajax({
-                url: public_path + '/get-address-detail/' + id,
-                method: 'get',
-                dataType: 'json',
-                cache: false,
-                processData: false,
-                contentType: false,
-                success: function(result) {
-                    if (result.success == 1) {
-                        // Populate form fields with the retrieved data
-                        $('#country').val(result.address.country).trigger('change');
-                        $('#adres_type').val(result.address.adres_type);
-                        $('#street').val(result.address.street);
-                        $('#block').val(result.address.block);
-                        $('#city').val(result.address.city);
-                        $('#zip_code').val(result.address.zip_code);
-                        $('#status').val(result.address.active);
-                        $('#gst_regn_no').val(result.address.gst_regn_no);
-                        defaultGSTStateSection(result.address.state)
+                $('#address_id').val(id);
+                $.ajax({
+                    url: public_path + '/get-address-detail/' + id,
+                    method: 'get',
+                    dataType: 'json',
+                    cache: false,
+                    processData: false,
+                    contentType: false,
+                    success: function(result) {
+                        if (result.success == 1) {
+                            // Populate form fields with the retrieved data
+                            $('#country').val(result.address.country).trigger('change');
+                            $('#adres_type').val(result.address.adres_type);
+                            $('#street').val(result.address.street);
+                            $('#block').val(result.address.block);
+                            $('#city').val(result.address.city);
+                            $('#zip_code').val(result.address.zip_code);
+                            $('#status').val(result.address.active);
+                            $('#gst_regn_no').val(result.address.gst_regn_no);
+                            defaultGSTStateSection(result.address.state)
 
-                    } else {
-                        swal("Error", result.message, "warning");
+                        } else {
+                            swal("Error", result.message, "warning");
+                        }
+                    },
+                    error: function(error) {
+                        if (error) {
+                            var error_status = error.responseText;
+                            alert(error_status.message);
+                        }
                     }
-                },
-                error: function(error) {
-                    if (error) {
-                        var error_status = error.responseText;
-                        alert(error_status.message);
-                    }
-                }
-            });
+                });
         }
 
         function editContact(id) {
-            $('#update-contact-card').show();
-            $('#update-customer-card').hide();
-            $('#update-address-card').hide();
-            $('.cnt-update-option').show();
-            $('.contact-title').html('Update Contact');
+                $('#update-contact-card').show();
+                $('#update-customer-card').hide();
+                $('#update-address-card').hide();
+                $('.cnt-update-option').show();
+                $('.contact-title').html('Update Contact');
 
-            $('#contact_id').val(id);
-            $.ajax({
-                url: public_path + '/get-contact-detail/' + id,
-                method: 'get',
-                dataType: 'json',
-                cache: false,
-                processData: false,
-                contentType: false,
-                success: function(result) {
-                    if (result.success == 1) {
-                        // Populate form fields with the retrieved data
-                        $('#name').val(result.contact.name);
-                        $('#designation').val(result.contact.designation);
-                        $('#email').val(result.contact.e_mail_l);
-                        $('#cellolar').val(result.contact.cellolar);
-                        $('#tel1').val(result.contact.tel1);
-                        $('#contact_status').val(result.contact.active);
+                $('#contact_id').val(id);
+                $.ajax({
+                    url: public_path + '/get-contact-detail/' + id,
+                    method: 'get',
+                    dataType: 'json',
+                    cache: false,
+                    processData: false,
+                    contentType: false,
+                    success: function(result) {
+                        if (result.success == 1) {
+                            // Populate form fields with the retrieved data
+                            $('#name').val(result.contact.name);
+                            $('#designation').val(result.contact.designation);
+                            $('#email').val(result.contact.e_mail_l);
+                            $('#cellolar').val(result.contact.cellolar);
+                            $('#tel1').val(result.contact.tel1);
+                            $('#contact_status').val(result.contact.active);
 
-                    } else {
-                        swal("Error", result.message, "warning");
+                        } else {
+                            swal("Error", result.message, "warning");
+                        }
+                    },
+                    error: function(error) {
+                        if (error) {
+                            var error_status = error.responseText;
+                            alert(error_status.message);
+                        }
                     }
-                },
-                error: function(error) {
-                    if (error) {
-                        var error_status = error.responseText;
-                        alert(error_status.message);
-                    }
-                }
-            });
+                });
         }
 
         function defaultGSTStateSection(selectedState = '') {
             var countryID = $('#country').val();
-            if (countryID) {
-                $.ajax({
-                    url: public_path + '/states_iso2/' + countryID,
-                    type: "GET",
-                    dataType: "json",
-                    success: function(data) {
-                        $('#state').empty();
-                        $('#state').append('<option value="">Select State</option>');
-                        $.each(data, function(key, value) {
-                            $('#state').append('<option value="' + value.iso2 + '">' +
-                                value.name + '</option>');
-                        });
+                if (countryID) {
+                    $.ajax({
+                        url: public_path + '/states_iso2/' + countryID,
+                        type: "GET",
+                        dataType: "json",
+                        success: function(data) {
+                            $('#state').empty();
+                            $('#state').append('<option value="">Select State</option>');
+                            $.each(data, function(key, value) {
+                                $('#state').append('<option value="' + value.iso2 + '">' +
+                                    value.name + '</option>');
+                            });
 
-                        $('#state').val(selectedState).trigger('change');
-                    }
-                });
-            } else {
-                $('#state').empty();
-            }
+                            $('#state').val(selectedState).trigger('change');
+                        }
+                    });
+                } else {
+                    $('#state').empty();
+                }
         }
 
 
@@ -1242,6 +1201,7 @@
                 $('#contact_id').val('');
             }
         }
+
     </script>
 
     <script type="text/javascript">

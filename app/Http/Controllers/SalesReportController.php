@@ -28,42 +28,67 @@ class SalesReportController extends Controller
         $loggedInUserName = $user->name;
 
         // If role 1 or 'B. Ravi-AMP' — get all
+        // if ($role_id == 1 || $loggedInUserName == 'B. Ravi-AMP') {
+        //     $saleEmpNames = DB::table('users')
+        //         ->select('name')
+        //         ->orderBy('name')
+        //         ->get();
+        // } else {
+        //     if ($user) {
+        //         $user_id = $user->id;
+        //         $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
+
+        //         if ($assigned) {
+        //             $assigned_ids = explode(',', $assigned->assigned_user);
+        //             array_push($assigned_ids, $user_id);
+
+        //             $saleEmpNames = DB::table('users')
+        //                 ->select('name')
+        //                 ->whereIn('id', $assigned_ids)
+        //                 ->orderBy('name')
+        //                 ->get();
+        //         } else {
+        //             $assigned_ids = [$user_id];
+
+        //             $saleEmpNames = DB::table('users')
+        //                 ->select('name')
+        //                 ->whereIn('id', $assigned_ids)
+        //                 ->orderBy('name')
+        //                 ->get();
+        //         }
+
+        //         $selectedEmpName = $loggedInUserName;
+        //     }
+        // }
         if ($role_id == 1 || $loggedInUserName == 'B. Ravi-AMP') {
+
             $saleEmpNames = DB::table('users')
                 ->select('name')
                 ->orderBy('name')
                 ->get();
         } else {
-            if ($user) {
-                $user_id = $user->id;
-                $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
 
-                if ($assigned) {
-                    $assigned_ids = explode(',', $assigned->assigned_user);
-                    array_push($assigned_ids, $user_id);
+            $user_id = $user->id;
 
-                    $saleEmpNames = DB::table('users')
-                        ->select('name')
-                        ->whereIn('id', $assigned_ids)
-                        ->orderBy('name')
-                        ->get();
-                } else {
-                    $assigned_ids = [$user_id];
+            $assigned_ids = [];
+            $this->getAllAssignedUsers($user_id, $assigned_ids);
 
-                    $saleEmpNames = DB::table('users')
-                        ->select('name')
-                        ->whereIn('id', $assigned_ids)
-                        ->orderBy('name')
-                        ->get();
-                }
+            $saleEmpNames = DB::table('users')
+                ->select('name')
+                ->whereIn('id', $assigned_ids)
+                ->orderBy('name')
+                ->get();
 
-                $selectedEmpName = $loggedInUserName;
-            }
+            $selectedEmpName = $loggedInUserName;
         }
 
         return view('sapsalesexcelreport.sap_sales_excel', compact('saleEmpNames', 'selectedEmpName', 'items_properties', 'items_groups'));
     }
 
+    private function getAllAssignedUsers($userId, &$allUsers = [])
+    {
+        $allUsers = array_values(array_unique(array_merge($allUsers, get_hierarchy_user_ids($userId))));
+    }
 
     public function exportSalesReport(Request $request)
     {
@@ -167,31 +192,26 @@ class SalesReportController extends Controller
                 'sp.card_name as Sap_Customer_Name'
             ];
 
+            // Base query
             $baseQuery = DB::table('sap_sales_ct_ait as sca')
                 ->leftJoin('sap_customers as sp', 'sp.card_code', '=', 'sca.Customer_Code')
                 ->select($columns)
                 ->orderBy('sca.id', 'DESC');
 
-            // Role-based filtering
-            $assigned = DB::table('user_assigned')
-                ->where('user', $user_id)
-                ->first();
+            // Role-based filtering — match dashboard (HomeController) hierarchy
+            // Admin (role 1 or 6) or B. Ravi-AMP → no filter (see all data)
+            if ($role_id == 1 || $role_id == 6 || $user->name == 'B. Ravi-AMP') {
+                // no filter
+            } else {
+                // Full recursive downline (same tree the dashboard builds), self included
+                $assigned_ids = [];
+                $this->getAllAssignedUsers($user_id, $assigned_ids);
 
-            // Admin — no filter (can see all data)
-            if ($role_id == 1 || $user->name == 'B. Ravi-AMP') {
-            } elseif ($assigned && !empty($assigned->assigned_user)) {
-
-                $assigned_ids = explode(',', $assigned->assigned_user);
-                $assigned_ids[] = $user_id;
-
-                $baseQuery->whereIn('sca.SlpName', function ($q) use ($assigned_ids) {
-                    $q->select('name')
+                $baseQuery->whereIn(DB::raw('LOWER(TRIM(sca.SlpName))'), function ($q) use ($assigned_ids) {
+                    $q->selectRaw('LOWER(TRIM(name))')
                         ->from('users')
                         ->whereIn('id', $assigned_ids);
                 });
-            } else {
-                // No assigned users → only own data
-                $baseQuery->where('sca.SlpName', $user->name);
             }
 
             // Apply filters
@@ -200,6 +220,7 @@ class SalesReportController extends Controller
                 $baseQuery->where(function ($q) use ($searchTerm) {
                     $q->where('sca.Customer_Code', 'LIKE', $searchTerm)
                         ->orWhere('sca.SlpName', 'LIKE', $searchTerm)
+                        ->orWhere('sca.Customer_name', 'LIKE', $searchTerm)
                         ->orWhere('sca.DocNo', 'LIKE', $searchTerm)
                         ->orWhere('sca.ItemCode', 'LIKE', $searchTerm)
                         ->orWhere('sca.Dscription', 'LIKE', $searchTerm);
@@ -212,11 +233,17 @@ class SalesReportController extends Controller
 
             if (!empty($request->start_date) && !empty($request->end_date)) {
                 try {
-                    $baseQuery->whereBetween('sca.DocDate', [$request->start_date, $request->end_date]);
+                    $startDate = Carbon::parse($request->start_date)->startOfDay()->toDateTimeString();
+                    $endDate = Carbon::parse($request->end_date)->endOfDay()->toDateTimeString();
+                    $baseQuery->whereBetween('sca.DocDate', [$startDate, $endDate]);
                 } catch (\Exception $e) {
                     return response()->json(['error' => 'Invalid date format'], 400);
                 }
             }
+
+            // if (!empty($request->sales_emp_name)) {
+            //     $baseQuery->where('sca.SlpName', $request->sales_emp_name);
+            // }
 
             if (!empty($request->sales_emp_name)) {
                 if (is_array($request->sales_emp_name)) {
@@ -226,6 +253,10 @@ class SalesReportController extends Controller
                 }
             }
 
+            // if (!empty($request->sales_segmentation)) {
+            //     $baseQuery->where('sca.ItemProperty', $request->sales_segmentation);
+            // }
+
             if (!empty($request->sales_segmentation)) {
                 if (is_array($request->sales_segmentation)) {
                     $baseQuery->whereIn('sca.ItemProperty', $request->sales_segmentation);
@@ -233,6 +264,10 @@ class SalesReportController extends Controller
                     $baseQuery->where('sca.ItemProperty', $request->sales_segmentation);
                 }
             }
+
+            // if (!empty($request->apple_sales_segmentation)) {
+            //     $baseQuery->where('sca.ItmsGrpNam', $request->apple_sales_segmentation);
+            // }
 
             if (!empty($request->apple_sales_segmentation)) {
                 if (is_array($request->apple_sales_segmentation)) {
@@ -242,6 +277,8 @@ class SalesReportController extends Controller
                 }
             }
 
+
+            // Total records without filter
             $totalRecords = DB::table('sap_sales_ct_ait')->count();
 
             // Filtered records count
@@ -260,6 +297,7 @@ class SalesReportController extends Controller
                 $paginatedQuery->skip($data['start'])->take($data['length']);
             }
 
+            // Final fetch
             $order = $paginatedQuery->get();
 
             // Response
@@ -329,25 +367,19 @@ class SalesReportController extends Controller
                     'sca.Bottom_Line'
                 );
 
-            // Role-based access
-            $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
+            // Role-based access — match dashboard (HomeController) hierarchy
+            if ($role_id == 1 || $role_id == 6 || $user->name == 'B. Ravi-AMP') {
+                // Admin — no filter (see all data)
+            } else {
+                // Full recursive downline (same tree the dashboard builds), self included
+                $assignedIds = [];
+                $this->getAllAssignedUsers($user_id, $assignedIds);
 
-            if ($role_id != 1) {
-
-                if (!empty($assigned) && !empty($assigned->assigned_user)) {
-
-                    $assignedIds = explode(',', $assigned->assigned_user);
-                    $assignedIds[] = $user_id; // include self
-
-                    $query->whereIn('sca.SlpName', function ($q) use ($assignedIds) {
-                        $q->select('name')
-                            ->from('users')
-                            ->whereIn('id', $assignedIds);
-                    });
-                } else {
-                    // Role 5 (and others without assignments) → self only
-                    $query->where('sca.SlpName', $user->name);
-                }
+                $query->whereIn(DB::raw('LOWER(TRIM(sca.SlpName))'), function ($q) use ($assignedIds) {
+                    $q->selectRaw('LOWER(TRIM(name))')
+                        ->from('users')
+                        ->whereIn('id', $assignedIds);
+                });
             }
 
             // Filtersß
@@ -356,6 +388,7 @@ class SalesReportController extends Controller
                 $query->where(function ($q) use ($searchTerm) {
                     $q->where('sca.customer_code', 'LIKE', $searchTerm)
                         ->orWhere('sca.SlpName', 'LIKE', $searchTerm)
+                        ->orWhere('sca.customer_name', 'LIKE', $searchTerm)
                         ->orWhere('sca.DocNo', 'LIKE', $searchTerm)
                         ->orWhere('sca.ItemCode', 'LIKE', $searchTerm)
                         ->orWhere('sca.Dscription', 'LIKE', $searchTerm);
@@ -461,6 +494,7 @@ class SalesReportController extends Controller
         $items_properties = DB::table('item_properties')->select('property_name')->get();
         $items_groups = DB::table('itemgroup_properties')->select('group_name')->get();
 
+        $loggedInUserName = $user->name;
 
         if ($role_id == 1) {
 
@@ -469,30 +503,44 @@ class SalesReportController extends Controller
                 ->orderBy('name')
                 ->get();
         } else {
-            if ($user) {
-                $user_id = $user->id;
-                $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
-                // echo "<Assigned users>";print_r($assigned);exit;
-                if ($assigned) {
-                    $assigned_ids = explode(',', $assigned->assigned_user);
-                    array_push($assigned_ids, $user_id);
-                    // echo "test",print_r($assigned_ids);exit;
-                    $saleEmpNames = DB::table('users')
-                        ->select('name')
-                        ->whereIn('id', $assigned_ids)
-                        ->orderBy('name')
-                        ->get();
-                } else {
-                    $assigned_ids = array();
-                    array_push($assigned_ids, $user_id);
-                    $saleEmpNames = DB::table('users')
-                        ->select('name')
-                        ->whereIn('id', $assigned_ids)
-                        ->orderBy('name')
-                        ->get();
-                }
-                $selectedEmpName = $user->name;
-            }
+
+            $user_id = $user->id;
+
+            $assigned_ids = [];
+            $this->getAllAssignedUsers($user_id, $assigned_ids);
+
+            $saleEmpNames = DB::table('users')
+                ->select('name')
+                ->whereIn('id', $assigned_ids)
+                ->orderBy('name')
+                ->get();
+
+            $selectedEmpName = $loggedInUserName;
+
+            // if ($user) {
+            //     $user_id = $user->id;
+            //     $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
+            //     // echo "<Assigned users>";print_r($assigned);exit;
+            //     if ($assigned) {
+            //         $assigned_ids = explode(',', $assigned->assigned_user);
+            //         array_push($assigned_ids, $user_id);
+            //         // echo "test",print_r($assigned_ids);exit;
+            //         $saleEmpNames = DB::table('users')
+            //             ->select('name')
+            //             ->whereIn('id', $assigned_ids)
+            //             ->orderBy('name')
+            //             ->get();
+            //     } else {
+            //         $assigned_ids = array();
+            //         array_push($assigned_ids, $user_id);
+            //         $saleEmpNames = DB::table('users')
+            //             ->select('name')
+            //             ->whereIn('id', $assigned_ids)
+            //             ->orderBy('name')
+            //             ->get();
+            //     }
+            //     $selectedEmpName = $user->name;
+            // }
         }
         // dd($selectedEmpName);
         return view('sapsalesexcelreport.sales_ct_grouptype', compact('saleEmpNames', 'selectedEmpName', 'groupTypes', 'items_properties', 'items_groups'));
@@ -508,6 +556,8 @@ class SalesReportController extends Controller
         $items_properties = DB::table('item_properties')->select('property_name')->get();
         $items_groups = DB::table('itemgroup_properties')->select('group_name')->get();
 
+        $loggedInUserName = $user->name;
+
         if ($role_id == 1) {
 
             $saleEmpNames = DB::table('users')
@@ -515,30 +565,44 @@ class SalesReportController extends Controller
                 ->orderBy('name')
                 ->get();
         } else {
-            if ($user) {
-                $user_id = $user->id;
-                $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
-                // echo "<Assigned users>";print_r($assigned);exit;
-                if ($assigned) {
-                    $assigned_ids = explode(',', $assigned->assigned_user);
-                    array_push($assigned_ids, $user_id);
-                    // echo "test",print_r($assigned_ids);exit;
-                    $saleEmpNames = DB::table('users')
-                        ->select('name')
-                        ->whereIn('id', $assigned_ids)
-                        ->orderBy('name')
-                        ->get();
-                } else {
-                    $assigned_ids = array();
-                    array_push($assigned_ids, $user_id);
-                    $saleEmpNames = DB::table('users')
-                        ->select('name')
-                        ->whereIn('id', $assigned_ids)
-                        ->orderBy('name')
-                        ->get();
-                }
-                $selectedEmpName = $user->name;
-            }
+
+            $user_id = $user->id;
+
+            $assigned_ids = [];
+            $this->getAllAssignedUsers($user_id, $assigned_ids);
+
+            $saleEmpNames = DB::table('users')
+                ->select('name')
+                ->whereIn('id', $assigned_ids)
+                ->orderBy('name')
+                ->get();
+
+            $selectedEmpName = $loggedInUserName;
+
+            // if ($user) {
+            //     $user_id = $user->id;
+            //     $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
+            //     // echo "<Assigned users>";print_r($assigned);exit;
+            //     if ($assigned) {
+            //         $assigned_ids = explode(',', $assigned->assigned_user);
+            //         array_push($assigned_ids, $user_id);
+            //         // echo "test",print_r($assigned_ids);exit;
+            //         $saleEmpNames = DB::table('users')
+            //             ->select('name')
+            //             ->whereIn('id', $assigned_ids)
+            //             ->orderBy('name')
+            //             ->get();
+            //     } else {
+            //         $assigned_ids = array();
+            //         array_push($assigned_ids, $user_id);
+            //         $saleEmpNames = DB::table('users')
+            //             ->select('name')
+            //             ->whereIn('id', $assigned_ids)
+            //             ->orderBy('name')
+            //             ->get();
+            //     }
+            //     $selectedEmpName = $user->name;
+            // }
         }
         // dd($selectedEmpName);
         return view('sapsalesexcelreport.sales_top_bottom_line_report', compact('saleEmpNames', 'selectedEmpName', 'groupTypes', 'items_properties', 'items_groups'));
@@ -616,25 +680,19 @@ class SalesReportController extends Controller
                 });
             }
 
-            // Role-based access
-            $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
+            // Role-based access — match dashboard (HomeController) hierarchy
+            if ($role_id == 1 || $role_id == 6 || $user->name == 'B. Ravi-AMP') {
+                // Admin — no filter (see all data)
+            } else {
+                // Full recursive downline (same tree the dashboard builds), self included
+                $assignedIds = [];
+                $this->getAllAssignedUsers($user_id, $assignedIds);
 
-            if ($role_id != 1) {
-
-                if (!empty($assigned) && !empty($assigned->assigned_user)) {
-
-                    $assignedIds = explode(',', $assigned->assigned_user);
-                    $assignedIds[] = $user_id; // include self
-
-                    $query->whereIn('sca.SlpName', function ($q) use ($assignedIds) {
-                        $q->select('name')
-                            ->from('users')
-                            ->whereIn('id', $assignedIds);
-                    });
-                } else {
-                    // Role 5 (and others without assignments) → self only
-                    $query->where('sca.SlpName', $user->name);
-                }
+                $query->whereIn(DB::raw('LOWER(TRIM(sca.SlpName))'), function ($q) use ($assignedIds) {
+                    $q->selectRaw('LOWER(TRIM(name))')
+                        ->from('users')
+                        ->whereIn('id', $assignedIds);
+                });
             }
 
 
@@ -746,7 +804,7 @@ class SalesReportController extends Controller
 
         $warranty_fresh_status = DB::table('fresh_report_status')->get();
 
-
+        $loggedInUserName = $user->name;
 
         if ($role_id == 1) {
 
@@ -755,30 +813,44 @@ class SalesReportController extends Controller
                 ->orderBy('name')
                 ->get();
         } else {
-            if ($user) {
-                $user_id = $user->id;
-                $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
-                // echo "<Assigned users>";print_r($assigned);exit;
-                if ($assigned) {
-                    $assigned_ids = explode(',', $assigned->assigned_user);
-                    array_push($assigned_ids, $user_id);
-                    // echo "test",print_r($assigned_ids);exit;
-                    $saleEmpNames = DB::table('users')
-                        ->select('name')
-                        ->whereIn('id', $assigned_ids)
-                        ->orderBy('name')
-                        ->get();
-                } else {
-                    $assigned_ids = array();
-                    array_push($assigned_ids, $user_id);
-                    $saleEmpNames = DB::table('users')
-                        ->select('name')
-                        ->whereIn('id', $assigned_ids)
-                        ->orderBy('name')
-                        ->get();
-                }
-                $selectedEmpName = $user->name;
-            }
+
+            $user_id = $user->id;
+
+            $assigned_ids = [];
+            $this->getAllAssignedUsers($user_id, $assigned_ids);
+
+            $saleEmpNames = DB::table('users')
+                ->select('name')
+                ->whereIn('id', $assigned_ids)
+                ->orderBy('name')
+                ->get();
+
+            $selectedEmpName = $loggedInUserName;
+
+            // if ($user) {
+            //     $user_id = $user->id;
+            //     $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
+            //     // echo "<Assigned users>";print_r($assigned);exit;
+            //     if ($assigned) {
+            //         $assigned_ids = explode(',', $assigned->assigned_user);
+            //         array_push($assigned_ids, $user_id);
+            //         // echo "test",print_r($assigned_ids);exit;
+            //         $saleEmpNames = DB::table('users')
+            //             ->select('name')
+            //             ->whereIn('id', $assigned_ids)
+            //             ->orderBy('name')
+            //             ->get();
+            //     } else {
+            //         $assigned_ids = array();
+            //         array_push($assigned_ids, $user_id);
+            //         $saleEmpNames = DB::table('users')
+            //             ->select('name')
+            //             ->whereIn('id', $assigned_ids)
+            //             ->orderBy('name')
+            //             ->get();
+            //     }
+            //     $selectedEmpName = $user->name;
+            // }
         }
         // dd($selectedEmpName);
         return view('sapsalesexcelreport.sales_warranty_refresh_report', compact('saleEmpNames', 'selectedEmpName', 'groupTypes', 'warranty_fresh_status'));
@@ -824,8 +896,6 @@ class SalesReportController extends Controller
                     'frs.name as updated_status'
                 );
 
-            $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
-
             // if ($role_id == 1 || $user->name == 'B. Ravi-AMP') {
             //     // Admin — no additional filter
             // } elseif ($assigned) {
@@ -839,21 +909,20 @@ class SalesReportController extends Controller
             // }
 
 
-            // Admin — no filter (can see all data)
-            if ($role_id == 1 || $user->name == 'B. Ravi-AMP') {
-            } elseif ($assigned && !empty($assigned->assigned_user)) {
+            // Role-based access — match dashboard (HomeController) hierarchy
+            // Admin (role 1 or 6) or B. Ravi-AMP → no filter (see all data)
+            if ($role_id == 1 || $role_id == 6 || $user->name == 'B. Ravi-AMP') {
+                // no filter
+            } else {
+                // Full recursive downline (same tree the dashboard builds), self included
+                $assigned_ids = [];
+                $this->getAllAssignedUsers($user_id, $assigned_ids);
 
-                $assigned_ids = explode(',', $assigned->assigned_user);
-                $assigned_ids[] = $user_id;
-
-                $query->whereIn('sca.sales_employee_name', function ($q) use ($assigned_ids) {
-                    $q->select('name')
+                $query->whereIn(DB::raw('LOWER(TRIM(sca.sales_employee_name))'), function ($q) use ($assigned_ids) {
+                    $q->selectRaw('LOWER(TRIM(name))')
                         ->from('users')
                         ->whereIn('id', $assigned_ids);
                 });
-            } else {
-                // No assigned users → only own data
-                $query->where('sca.sales_employee_name', $user->name);
             }
 
             // Filters
@@ -973,6 +1042,7 @@ class SalesReportController extends Controller
         $role_id = Auth::user()->role;
         $user = Auth::user();
 
+        $loggedInUserName = $user->name;
         if ($role_id == 1) {
 
             $saleEmpNames = DB::table('users')
@@ -980,30 +1050,44 @@ class SalesReportController extends Controller
                 ->orderBy('name')
                 ->get();
         } else {
-            if ($user) {
-                $user_id = $user->id;
-                $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
-                // echo "<Assigned users>";print_r($assigned);exit;
-                if ($assigned) {
-                    $assigned_ids = explode(',', $assigned->assigned_user);
-                    array_push($assigned_ids, $user_id);
-                    // echo "test",print_r($assigned_ids);exit;
-                    $saleEmpNames = DB::table('users')
-                        ->select('name')
-                        ->whereIn('id', $assigned_ids)
-                        ->orderBy('name')
-                        ->get();
-                } else {
-                    $assigned_ids = array();
-                    array_push($assigned_ids, $user_id);
-                    $saleEmpNames = DB::table('users')
-                        ->select('name')
-                        ->whereIn('id', $assigned_ids)
-                        ->orderBy('name')
-                        ->get();
-                }
-                $selectedEmpName = $user->name;
-            }
+
+            $user_id = $user->id;
+
+            $assigned_ids = [];
+            $this->getAllAssignedUsers($user_id, $assigned_ids);
+
+            $saleEmpNames = DB::table('users')
+                ->select('name')
+                ->whereIn('id', $assigned_ids)
+                ->orderBy('name')
+                ->get();
+
+            $selectedEmpName = $loggedInUserName;
+
+            // if ($user) {
+            //     $user_id = $user->id;
+            //     $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
+            //     // echo "<Assigned users>";print_r($assigned);exit;
+            //     if ($assigned) {
+            //         $assigned_ids = explode(',', $assigned->assigned_user);
+            //         array_push($assigned_ids, $user_id);
+            //         // echo "test",print_r($assigned_ids);exit;
+            //         $saleEmpNames = DB::table('users')
+            //             ->select('name')
+            //             ->whereIn('id', $assigned_ids)
+            //             ->orderBy('name')
+            //             ->get();
+            //     } else {
+            //         $assigned_ids = array();
+            //         array_push($assigned_ids, $user_id);
+            //         $saleEmpNames = DB::table('users')
+            //             ->select('name')
+            //             ->whereIn('id', $assigned_ids)
+            //             ->orderBy('name')
+            //             ->get();
+            //     }
+            //     $selectedEmpName = $user->name;
+            // }
         }
         // dd($selectedEmpName);
         return view('sapsalesexcelreport.account_details_reports', compact('saleEmpNames', 'selectedEmpName'));
@@ -1057,23 +1141,20 @@ class SalesReportController extends Controller
                     'sca.created_at',
                 );
 
-            $assigned = DB::table('user_assigned')->where('user', $user_id)->first();
+            // Role-based access — match dashboard (HomeController) hierarchy
+            // Admin (role 1 or 6) or B. Ravi-AMP → no filter (see all data)
+            if ($role_id == 1 || $role_id == 6 || $user->name == 'B. Ravi-AMP') {
+                // no filter
+            } else {
+                // Full recursive downline (same tree the dashboard builds), self included
+                $assigned_ids = [];
+                $this->getAllAssignedUsers($user_id, $assigned_ids);
 
-            // Admin — no filter (can see all data)
-            if ($role_id == 1 || $user->name == 'B. Ravi-AMP') {
-            } elseif ($assigned && !empty($assigned->assigned_user)) {
-
-                $assigned_ids = explode(',', $assigned->assigned_user);
-                $assigned_ids[] = $user_id;
-
-                $query->whereIn('sca.sales_emp_name', function ($q) use ($assigned_ids) {
-                    $q->select('name')
+                $query->whereIn(DB::raw('LOWER(TRIM(sca.sales_emp_name))'), function ($q) use ($assigned_ids) {
+                    $q->selectRaw('LOWER(TRIM(name))')
                         ->from('users')
                         ->whereIn('id', $assigned_ids);
                 });
-            } else {
-                // No assigned users → only own data
-                $query->where('sca.sales_emp_name', $user->name);
             }
 
             // Filters

@@ -28,7 +28,7 @@ class SalesEmployeeController extends Controller
             try {
                 DB::enableQueryLog();
                 $query = DB::table('users as s')
-                    ->select('s.id', 's.email', 's.name', 's.role', 's.delete_status')
+                    ->select('s.id', 's.email', 's.name', 's.role', 's.delete_status','s.sales_emp_code')
                     ->where('s.email', '!=', 'admin@tekroi.com')
                     ->where('s.delete_status', 0);
 
@@ -74,6 +74,7 @@ class SalesEmployeeController extends Controller
                 $row['email'] = $user->email;
                 $row['role'] = $user->role;
                 $row['delete_status'] = $user->delete_status;
+                $row['sales_emp_code'] = $user->sales_emp_code;
                 $row['mananger_names'] = $this->getManagerNames($user->id);
                 $row['sales_emp_names'] = $this->getSalesEmpNames($user->id);
                 $results[] = $row;

@@ -59,7 +59,7 @@ class SapCustomerController extends Controller
         //     $saleEmpNamesQuery->whereIn('sales_emp_name', $saleEmpNames);
 
         // $saleEmpNames = $saleEmpNamesQuery->orderBy('sales_emp_name')->get();
-        if ($role_id == 1 || $role_id == 6) {
+        if ($role_id == 1 || $role_id == 6 || $role_id == 8) {
 
             $saleEmpNames = DB::table('users')
                 ->select('name', 'id')
@@ -778,7 +778,7 @@ class SapCustomerController extends Controller
                     $results[] = $row;
                 }
             } catch (\Exception $e) {
-                \Log::error('Error in customersWEBIDJson: ' . $e->getMessage());
+                Log::error('Error in customersWEBIDJson: ' . $e->getMessage());
                 $users = [];
                 $userCount = 0;
             }
@@ -830,7 +830,9 @@ class SapCustomerController extends Controller
                 san.name as solution_architect_name,
                 sap_customers.created_at as created_at,
                 sap_customers.oem_list as oem_list,
-                sap_customers.opportunity_size as opportunity_size
+                sap_customers.is_created_in_sap as is_created_in_sap,
+                sap_customers.opportunity_size as opportunity_size,
+                sap_customers.sap_error_message as sap_error_message
             ');
                 $query->selectRaw("(CASE
                     WHEN users.name IS NULL THEN 'No Sales Employee'
@@ -880,7 +882,9 @@ class SapCustomerController extends Controller
 
                 // Rolebased Access
                 $userId = Auth::id();
-                $isAdmin = Auth::user()->role == 1; // Admin role only
+                $isAdmin = Auth::user()->role == 1 || Auth::user()->role == 8;
+
+                // $isAdmin = Auth::user()->role == 1; // Admin role only
                 if (!$isAdmin) {
                     // Get assigned users
                     $userAssignedRow = DB::table('user_assigned')
@@ -984,6 +988,8 @@ class SapCustomerController extends Controller
                     $row['price_list_no'] = $user->price_list_no;
                     $row['customer_types'] = $user->customer_types;
                     $row['lead_status'] = $user->lead_status;
+                    $row['is_created_in_sap'] = $user->is_created_in_sap;
+                    $row['sap_error_message'] = $user->sap_error_message;
                     //--------22-03-2025---------------
                     $row['oem_list'] = $user->oem_list;
                     $row['solution_architect_name'] = $user->solution_architect_name;
@@ -1018,7 +1024,7 @@ class SapCustomerController extends Controller
                 'draw' => $data['draw'],
                 'recordsTotal' => $userCount,
                 'recordsFiltered' => $userCount,
-                'sql' => $query->toSql(),
+                // 'sql' => $query->toSql(),
                 'data' => $results
             ]);
         }
@@ -1537,11 +1543,6 @@ class SapCustomerController extends Controller
     function updateCustomerAddress(Request $request)
     {
         $data = $request->all();
-
-        // echo "<print>";
-        // echo json_encode(['data', $request->all()], JSON_PRETTY_PRINT);
-        // exit;
-
         try {
             DB::beginTransaction();
             $user_id = Auth::user()->id;
@@ -1599,10 +1600,8 @@ class SapCustomerController extends Controller
             return response()->json(['success' => 1, 'message' => 'Customer Addresses Updated successfully.']);
         } catch (\Exception $e) {
             DB::rollBack();
-            // Log::info('Failed to Update Customer Addresses' . $e->getMessage());
-            return response()->json(array('success' => 0,
-            'error' => $e->getMessage(),
-             'message' => "Customer Addresses are not updated. Try again !"));
+            Log::info('Failed to Update Customer Addresses' . $e->getMessage());
+            return response()->json(array('success' => 0, 'message' => "Customer Addresses are not updated. Try again !"));
         }
     }
 
