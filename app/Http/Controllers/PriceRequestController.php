@@ -130,8 +130,6 @@ class PriceRequestController extends Controller
 
             $priceRequestId = DB::table('price_requests')->insertGetId([
                 'user_id' => Auth::id(),
-                'customer_code' => null,
-                'customer_name' => null,
                 'remarks' => $request->remarks,
                 'status' => 'Pending',
                 'request_date' => now()->toDateString(),

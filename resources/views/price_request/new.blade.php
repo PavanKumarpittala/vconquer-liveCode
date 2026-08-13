@@ -28,49 +28,49 @@
                 <form method="POST" action="{{ url('store-price-request') }}" id="priceRequestForm">
                     @csrf
 
-                    <div class="row mb-2">
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label>Sales Employee</label>
-                                <input type="text" class="form-control" value="{{ Auth::user()->name }}" readonly>
+                    <div class="row mb-1">
+                        <div class="col-md-3">
+                            <div class="mb-1">
+                                <label class="mb-0 small">Sales Employee</label>
+                                <input type="text" class="form-control form-control-sm" value="{{ Auth::user()->name }}" readonly>
                             </div>
                         </div>
-                        <div class="col-md-8">
-                            <div class="form-group">
-                                <label>Remarks</label>
-                                <textarea name="remarks" class="form-control" rows="1" placeholder="Optional remarks...">{{ old('remarks') }}</textarea>
+                        <div class="col-md-6">
+                            <div class="mb-1">
+                                <label class="mb-0 small">Remarks</label>
+                                <textarea name="remarks" class="form-control form-control-sm" rows="1" placeholder="Optional remarks...">{{ old('remarks') }}</textarea>
                             </div>
                         </div>
                     </div>
 
-                    <h5>Items</h5>
-                    <small class="text-muted">Search item code from list. If not found, type the code and press Enter, then enter description manually. A new row is added automatically.</small>
+                    <h6 class="mb-1">Items</h6>
+                    <small class="text-muted d-block mb-1">Search item code from list. If not found, type the code and press Enter, then enter description manually. A new row is added automatically.</small>
 
-                    <div class="table-responsive mt-3">
-                        <table class="table table-bordered" id="itemsTable">
+                    <div class="table-responsive mt-2">
+                        <table class="table table-bordered table-sm mb-2" id="itemsTable">
                             <thead class="table-primary">
                                 <tr>
-                                    <th width="25%">Item Code <span class="text-danger">*</span></th>
-                                    <th width="45%">Item Description <span class="text-danger">*</span></th>
-                                    <th width="15%">Qty <span class="text-danger">*</span></th>
-                                    <th width="15%">Price <span class="text-danger">*</span></th>
+                                    <th width="18%">Item Code <span class="text-danger">*</span></th>
+                                    <th width="52%">Item Description <span class="text-danger">*</span></th>
+                                    <th width="10%">Qty <span class="text-danger">*</span></th>
+                                    <th width="12%">Price <span class="text-danger">*</span></th>
                                 </tr>
                             </thead>
                             <tbody id="itemsBody">
                                 <tr class="item-row">
                                     <td>
-                                        <select name="item_code[]" class="form-control item-code-select" required></select>
+                                        <select name="item_code[]" class="form-control form-control-sm item-code-select" required></select>
                                     </td>
                                     <td>
-                                        <input type="text" name="item_description[]" class="form-control item-desc" required
-                                            placeholder="Item description" value="">
+                                        <textarea name="item_description[]" class="form-control form-control-sm item-desc" required
+                                            rows="1" placeholder="Item description"></textarea>
                                     </td>
                                     <td>
-                                        <input type="number" name="qty[]" class="form-control" required min="0.01"
+                                        <input type="number" name="qty[]" class="form-control form-control-sm" required min="0.01"
                                             step="0.01" value="1">
                                     </td>
                                     <td>
-                                        <input type="number" name="price[]" class="form-control" required min="0"
+                                        <input type="number" name="price[]" class="form-control form-control-sm" required min="0"
                                             step="0.01" value="" placeholder="0.00">
                                     </td>
                                 </tr>
@@ -78,9 +78,9 @@
                         </table>
                     </div>
 
-                    <div class="mt-3">
-                        <button type="submit" class="btn btn-primary">Submit Price Request</button>
-                        <a href="{{ url('price-requests') }}" class="btn btn-light">Cancel</a>
+                    <div class="mt-2">
+                        <button type="submit" class="btn btn-primary btn-sm">Submit Price Request</button>
+                        <a href="{{ url('price-requests') }}" class="btn btn-light btn-sm">Cancel</a>
                     </div>
                 </form>
             </div>
@@ -89,25 +89,56 @@
 @endsection
 
 @push('scripts')
+<style>
+    #itemsTable td,
+    #itemsTable th {
+        padding: 0.25rem 0.4rem;
+        vertical-align: middle;
+    }
+    #itemsTable .item-desc {
+        resize: none;
+        overflow: hidden;
+        white-space: pre-wrap;
+        word-break: break-word;
+        min-height: 31px;
+        line-height: 1.4;
+    }
+    #itemsTable .select2-container .select2-selection--single {
+        height: 31px;
+    }
+    #itemsTable .select2-selection__rendered {
+        line-height: 29px;
+    }
+    #itemsTable .select2-selection__arrow {
+        height: 29px;
+    }
+</style>
 <script>
     $(document).ready(function() {
         function buildRowHtml() {
             return `
                 <tr class="item-row">
                     <td>
-                        <select name="item_code[]" class="form-control item-code-select"></select>
+                        <select name="item_code[]" class="form-control form-control-sm item-code-select"></select>
                     </td>
                     <td>
-                        <input type="text" name="item_description[]" class="form-control item-desc"
-                            placeholder="Item description" value="">
+                        <textarea name="item_description[]" class="form-control form-control-sm item-desc"
+                            rows="1" placeholder="Item description"></textarea>
                     </td>
                     <td>
-                        <input type="number" name="qty[]" class="form-control" min="0.01" step="0.01" value="1">
+                        <input type="number" name="qty[]" class="form-control form-control-sm" min="0.01" step="0.01" value="1">
                     </td>
                     <td>
-                        <input type="number" name="price[]" class="form-control" min="0" step="0.01" placeholder="0.00">
+                        <input type="number" name="price[]" class="form-control form-control-sm" min="0" step="0.01" placeholder="0.00">
                     </td>
                 </tr>`;
+        }
+
+        function autoResizeDesc($el) {
+            $el.each(function() {
+                this.style.height = 'auto';
+                this.style.height = this.scrollHeight + 'px';
+            });
         }
 
         function initItemCodeSelect($element) {
@@ -156,10 +187,13 @@
                     $desc.val('').attr('placeholder', 'Enter description manually');
                     $desc.focus();
                 }
+                autoResizeDesc($desc);
 
                 ensureEmptyLastRow();
             }).on('select2:clear', function() {
-                $(this).closest('tr').find('.item-desc').val('');
+                var $desc = $(this).closest('tr').find('.item-desc');
+                $desc.val('');
+                autoResizeDesc($desc);
             });
         }
 
@@ -174,11 +208,15 @@
 
         initItemCodeSelect($('#itemsBody .item-code-select'));
 
+        $(document).on('input', '.item-desc', function() {
+            autoResizeDesc($(this));
+        });
+
         $('#priceRequestForm').on('submit', function() {
             $('#itemsBody .item-row').each(function() {
                 var code = $(this).find('.item-code-select').val();
                 if (!code) {
-                    $(this).find('select, input').removeAttr('required');
+                    $(this).find('select, input, textarea').removeAttr('required');
                 } else {
                     $(this).find('.item-desc').attr('required', true);
                     $(this).find('input[name="qty[]"]').attr('required', true);

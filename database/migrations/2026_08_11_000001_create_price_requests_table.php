@@ -16,8 +16,6 @@ class CreatePriceRequestsTable extends Migration
         Schema::create('price_requests', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('user_id')->nullable()->index();
-            $table->string('customer_code', 100)->nullable();
-            $table->string('customer_name', 255)->nullable();
             $table->text('remarks')->nullable();
             $table->string('status', 50)->default('Pending'); // Pending, Approved, Rejected
             $table->date('request_date')->nullable();
